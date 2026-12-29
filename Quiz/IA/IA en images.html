@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’IA en images</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, nocturne, pédagogique — on apprend en images
+   IDEA: un carnet de bord nocturne de l'IA, une image forte par leçon
+   PICTURE: grande infographie SVG en tête de chaque leçon
+   COLOUR and TYPE: plum-black, blanc, rose #ff8fa3, dusk #8f7aa8 · Inter Tight 300 + Inter
+   LAYOUT: une colonne mobile, onglets en haut, feuille de feedback en bas */
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#25162b;--panel2:#2f1d37;--line:#3d2a46;--ink:#fff;--muted:#c3b4d2;--rose:#ff8fa3;--dusk:#8f7aa8;--ok:#7fe0b4;--ko:#ff6b81;--hl:#3a2240}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:640px;margin:0 auto;padding:14px 14px 140px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+h1{font:300 32px/1.05 "Inter Tight",Inter,sans-serif;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.pill{white-space:nowrap;font-weight:700;font-size:13px;color:var(--bg);background:var(--rose);padding:6px 12px;border-radius:999px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--panel);padding:4px;border-radius:14px;margin-bottom:14px;position:sticky;top:6px;z-index:5}
+.tabs button{border:0;background:none;color:var(--muted);font:600 14px Inter,sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:var(--rose);color:var(--bg)}
+.view{display:none}.view.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin-bottom:12px}
+.btn{border:0;background:var(--rose);color:var(--bg);min-height:48px;padding:12px 16px;border-radius:14px;font:700 16px Inter,sans-serif;cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--rose);border:1.5px solid var(--rose)}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.node:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.row .btn{flex:1 1 140px}
+.muted{color:var(--muted);font-size:14px}
+.k{font-size:13px;font-weight:700;color:var(--rose)}
+h2{font:300 32px/1.05 "Inter Tight",Inter,sans-serif;margin:4px 0 14px;text-wrap:balance}
+h3.q{font:600 20px/1.3 "Inter Tight",Inter,sans-serif;margin:6px 0 14px}
+.fig{background:var(--bg);border-radius:16px;padding:10px;margin:0 0 12px}
+.fig svg{width:100%;height:auto;display:block}
+.lesson p{margin:10px 0 0}.lesson p b{color:var(--rose)}
+.img{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px dashed var(--dusk)}
+.img .t,.ret .t{font-size:13px;font-weight:700;color:var(--dusk)}
+.ret{margin-top:10px;padding:14px;border-radius:14px;background:var(--rose);color:var(--bg)}
+.ret .t{color:var(--bg);opacity:.75}.ret .m{font-weight:800;font-size:18px;line-height:1.35}
+.node{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font:inherit;min-height:60px}
+.node .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:2px solid var(--dusk);font-weight:800}
+.node.done .n{background:var(--rose);border-color:var(--rose);color:var(--bg)}
+.node .tt{flex:1;font-weight:600}.node .st{color:var(--rose);letter-spacing:2px;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px}.bar i{display:block;height:100%;background:var(--rose);transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:8px;font:500 16px Inter,sans-serif;cursor:pointer;min-height:48px}
+.opt.good{border-color:var(--ok);background:#1f3a30}.opt.bad{border-color:var(--ko);background:#43202a}
+.opt:disabled{cursor:default}
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vf .opt{text-align:center;font-weight:700;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--dusk);background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 12px;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+.chip.good{border-color:var(--ok);background:#1f3a30}.chip.bad{border-color:var(--ko);background:#43202a}.chip.sel{background:var(--rose);color:var(--bg);border-color:var(--rose)}
+.chip.gone{visibility:hidden}
+.blank{display:inline-block;min-width:80px;border-bottom:2px solid var(--rose);text-align:center;color:var(--rose);font-weight:800}
+.slots{min-height:60px;border:1.5px dashed var(--dusk);border-radius:14px;padding:8px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.slots .chip{text-align:left}
+.as{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.as .chip{width:100%;text-align:left;font-size:14px}
+.sheet{position:fixed;left:0;right:0;bottom:0;transform:translateY(105%);transition:transform .25s;z-index:20;padding:16px 16px 20px;border-radius:20px 20px 0 0}
+.sheet.on{transform:none}
+.sheet.ok{background:#1f3a30;border-top:3px solid var(--ok)}.sheet.ko{background:#43202a;border-top:3px solid var(--ko)}
+.sheet .in{max-width:640px;margin:0 auto}.sheet b.v{font-size:20px}.sheet p{margin:6px 0 10px;font-size:15px}
+.auto{height:4px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}.auto i{display:block;height:100%;width:100%;background:#fff;transform-origin:left;animation:shrink linear forwards}
+@keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.cd{position:fixed;inset:0;background:rgba(26,15,31,.92);display:none;place-items:center;z-index:30}
+.cd.on{display:grid}.cd span{font:300 120px/1 "Inter Tight",sans-serif;color:var(--rose)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.goal{display:flex;align-items:center;gap:10px;margin-bottom:10px}.goal .bar{flex:1;margin:0}
+.big{font:300 52px/1 "Inter Tight",sans-serif;color:var(--rose)}
+.stars{font-size:34px;color:var(--rose);letter-spacing:6px}
+.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;background:var(--panel2);border:1.5px solid var(--dusk);border-radius:20px;padding:22px 18px;margin:10px 0}
+.flash .f{font:600 21px/1.3 "Inter Tight",sans-serif}.flash .b{margin-top:14px;padding-top:14px;border-top:1px dashed var(--dusk);color:var(--muted)}
+.flash .b strong{color:#fff}
+.ladder{display:flex;gap:4px;flex-wrap:wrap}.ladder span{flex:1;text-align:center;font-size:12px;font-weight:700;padding:5px 0;border-radius:8px;background:var(--panel2);color:var(--muted)}
+.ladder span.on{background:var(--rose);color:var(--bg)}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rate .btn{font-size:14px;padding:10px 6px}
+.rate .b0{background:var(--ko)}.rate .b1{background:var(--dusk);color:#fff}.rate .b2{background:var(--ok)}
+textarea{width:100%;min-height:200px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font:16px/1.5 Inter,sans-serif;padding:12px}
+textarea:focus{outline:2px solid var(--rose)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.check input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin-top:2px}
+.sched{width:100%;border-collapse:collapse;font-size:14px}.sched td{padding:7px 4px;border-bottom:1px solid var(--line)}.sched td:last-child{text-align:right;white-space:nowrap;color:var(--rose)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1>L’IA en images</h1><div class="sub">8 leçons · jeux · cartes · feuille blanche</div></div>
+    <span class="pill" id="pill">0 XP</span>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-act="tab" data-t="cours">Cours</button>
+    <button data-act="tab" data-t="jeux">Jeux</button>
+    <button data-act="tab" data-t="cartes">Cartes</button>
+    <button data-act="tab" data-t="fb">Feuille</button>
+  </nav>
+  <section class="view" id="v-cours"></section>
+  <section class="view" id="v-jeux"></section>
+  <section class="view" id="v-cartes"></section>
+  <section class="view" id="v-fb"></section>
+  <section class="view" id="v-game"></section>
+</div>
+<div class="cd" id="cd"><span>3</span></div>
+<div class="sheet" id="sheet"></div>
+
+<script>
+{
+/* ================= CONTENU ================= */
+const TL=[["1950","Turing"],["1956","Dartmouth"],["1997","Deep Blue"],["2012","AlexNet"],["2016","AlphaGo"],["2017","Transformer"],["2022","ChatGPT"]];
+const svgTimeline=()=>{let s='<svg viewBox="0 0 340 180" role="img" aria-label="Frise des 7 dates de l’IA" font-family="Inter,sans-serif"><line x1="14" y1="92" x2="326" y2="92" stroke="#8f7aa8" stroke-width="3" stroke-linecap="round"/><rect x="80" y="86" width="38" height="12" rx="6" fill="#3d2a46"/><text x="99" y="40" text-anchor="middle" font-size="11" fill="#8f7aa8">hivers de l’IA</text><line x1="99" y1="44" x2="99" y2="84" stroke="#8f7aa8" stroke-dasharray="3 3"/>';
+TL.forEach(([y,n],i)=>{const x=26+i*48,last=i===6,ly=i%2?150:124,ax=i===0?"start":last?"end":"middle",lx=i===0?10:last?332:x;
+s+=`<text x="${x}" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="${last?"#ff8fa3":"#fff"}">${y}</text>`;
+if(i%2)s+=`<line x1="${x}" y1="104" x2="${x}" y2="138" stroke="#3d2a46"/>`;
+s+=`<circle cx="${x}" cy="92" r="${last?12:8}" fill="${last?"#ff8fa3":"#8f7aa8"}" stroke="#1a0f1f" stroke-width="3"/><text x="${lx}" y="${ly}" text-anchor="${ax}" font-size="11.5" font-weight="600" fill="#c3b4d2">${n}</text>`});
+return s+'</svg>'};
+const svgDolls=`<svg viewBox="0 0 340 224" role="img" aria-label="Cercles emboîtés IA, machine learning, deep learning, IA générative" font-family="Inter,sans-serif">
+<circle cx="170" cy="114" r="106" fill="#2f1d37" stroke="#8f7aa8"/><circle cx="170" cy="128" r="80" fill="#3d2650" stroke="#8f7aa8"/><circle cx="170" cy="142" r="54" fill="#5a3a6e" stroke="#8f7aa8"/><circle cx="170" cy="158" r="28" fill="#ff8fa3"/>
+<text x="170" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Intelligence artificielle</text>
+<text x="170" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Machine learning</text>
+<text x="170" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Deep learning</text>
+<text x="170" y="155" text-anchor="middle" font-size="11" font-weight="800" fill="#1a0f1f">IA</text><text x="170" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#1a0f1f">générative</text></svg>`;
+const star=(cx,cy,r)=>{let p=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(" ")}" fill="#ff8fa3"/>`};
+const panel=(x)=>`<rect x="${x}" y="8" width="104" height="146" rx="14" fill="#25162b" stroke="#3d2a46"/>`;
+const svgLearn=`<svg viewBox="0 0 340 200" role="img" aria-label="Trois façons d’apprendre" font-family="Inter,sans-serif">${panel(4)}${panel(118)}${panel(232)}
+<circle cx="28" cy="40" r="11" fill="#8f7aa8"/><rect x="46" y="31" width="50" height="18" rx="9" fill="#ff8fa3"/><text x="71" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#1a0f1f">chat</text>
+<polygon points="28,70 40,92 16,92" fill="#8f7aa8"/><rect x="46" y="73" width="50" height="18" rx="9" fill="#ff8fa3"/><text x="71" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#1a0f1f">chien</text>
+<rect x="18" y="112" width="20" height="20" rx="3" fill="#8f7aa8"/><rect x="46" y="113" width="50" height="18" rx="9" fill="none" stroke="#ff8fa3" stroke-dasharray="4 3"/><text x="71" y="126" text-anchor="middle" font-size="12" font-weight="800" fill="#ff8fa3">?</text>
+<g fill="#ff8fa3"><circle cx="146" cy="40" r="5"/><circle cx="158" cy="34" r="5"/><circle cx="154" cy="50" r="5"/></g><circle cx="153" cy="42" r="19" fill="none" stroke="#ff8fa3" stroke-dasharray="3 3"/>
+<g fill="#fff"><circle cx="196" cy="70" r="5"/><circle cx="206" cy="80" r="5"/><circle cx="192" cy="84" r="5"/></g><circle cx="198" cy="78" r="18" fill="none" stroke="#fff" stroke-dasharray="3 3"/>
+<g fill="#8f7aa8"><circle cx="148" cy="118" r="5"/><circle cx="162" cy="126" r="5"/><circle cx="150" cy="134" r="5"/><circle cx="164" cy="112" r="5"/></g><circle cx="156" cy="123" r="21" fill="none" stroke="#8f7aa8" stroke-dasharray="3 3"/>
+<polyline points="250,138 250,104 290,104 290,72 316,72 316,46" fill="none" stroke="#c3b4d2" stroke-width="3" stroke-linejoin="round"/><polyline points="290,104 316,104 316,120" fill="none" stroke="#3d2a46" stroke-width="3"/><text x="316" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#ff6b81">−1</text>${star(316,32,11)}<text x="290" y="34" text-anchor="end" font-size="12" font-weight="800" fill="#ff8fa3">+1</text><circle cx="250" cy="138" r="6" fill="#fff"/>
+<g font-size="13" font-weight="700" fill="#fff" text-anchor="middle"><text x="56" y="176">Supervisé</text><text x="170" y="176">Non supervisé</text><text x="284" y="176">Renforcement</text></g>
+<g font-size="11" fill="#c3b4d2" text-anchor="middle"><text x="56" y="192">le corrigé</text><text x="170" y="192">ranger sans consigne</text><text x="284" y="192">la friandise</text></g></svg>`;
+const svgNeuron=`<svg viewBox="0 0 340 200" role="img" aria-label="Neurone artificiel" font-family="Inter,sans-serif">
+<g font-size="11" fill="#c3b4d2" text-anchor="middle"><text x="34" y="20">entrées</text><text x="98" y="20">poids</text><text x="170" y="20">somme</text><text x="260" y="20">activation</text><text x="316" y="20">sortie</text></g>
+<line x1="50" y1="50" x2="140" y2="96" stroke="#ff8fa3" stroke-width="7" stroke-linecap="round"/><line x1="50" y1="105" x2="138" y2="105" stroke="#ff8fa3" stroke-width="2" stroke-linecap="round"/><line x1="50" y1="160" x2="140" y2="114" stroke="#ff8fa3" stroke-width="4" stroke-linecap="round"/>
+<g font-size="12" font-weight="700" fill="#ff8fa3" text-anchor="middle"><text x="88" y="56">w1</text><text x="94" y="98">w2</text><text x="88" y="164">w3</text></g>
+<g fill="#2f1d37" stroke="#8f7aa8" stroke-width="2"><circle cx="34" cy="50" r="16"/><circle cx="34" cy="105" r="16"/><circle cx="34" cy="160" r="16"/></g>
+<g font-size="12" font-weight="700" fill="#fff" text-anchor="middle"><text x="34" y="54">x1</text><text x="34" y="109">x2</text><text x="34" y="164">x3</text></g>
+<circle cx="170" cy="105" r="32" fill="#5a3a6e" stroke="#ff8fa3" stroke-width="2"/><text x="170" y="103" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">Σ</text><text x="170" y="122" text-anchor="middle" font-size="11" fill="#c3b4d2">+ biais</text>
+<line x1="203" y1="105" x2="232" y2="105" stroke="#c3b4d2" stroke-width="2"/><rect x="234" y="80" width="52" height="50" rx="9" fill="#25162b" stroke="#8f7aa8"/><path d="M240,122 C258,122 262,88 280,88" fill="none" stroke="#ff8fa3" stroke-width="3"/>
+<line x1="287" y1="105" x2="300" y2="105" stroke="#c3b4d2" stroke-width="2"/><circle cx="316" cy="105" r="16" fill="#ff8fa3"/><text x="316" y="110" text-anchor="middle" font-size="14" font-weight="800" fill="#1a0f1f">y</text>
+<text x="170" y="186" text-anchor="middle" font-size="12" fill="#fff">trait épais = poids fort = vote qui compte plus</text></svg>`;
+const svgLLM=()=>{const tk=["Le","chat","mange","la"];let x=8,s='<svg viewBox="0 0 340 190" role="img" aria-label="Prédiction du token suivant" font-family="Inter,sans-serif">';
+tk.forEach(t=>{const w=t.length*8+18;s+=`<rect x="${x}" y="8" width="${w}" height="28" rx="8" fill="#2f1d37" stroke="#8f7aa8"/><text x="${x+w/2}" y="27" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${t}</text>`;x+=w+6});
+s+=`<rect x="${x}" y="8" width="40" height="28" rx="8" fill="none" stroke="#ff8fa3" stroke-width="2" stroke-dasharray="4 3"/><text x="${x+20}" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#ff8fa3">?</text><text x="8" y="62" font-size="11" fill="#c3b4d2">probabilité du token suivant</text>`;
+[["souris",62],["pâtée",25],["salade",3]].forEach(([w,p],i)=>{const y=76+i*36,bw=Math.max(p*2.6,6);s+=`<text x="8" y="${y+17}" font-size="13" font-weight="700" fill="#fff">${w}</text><rect x="70" y="${y}" width="${bw}" height="24" rx="6" fill="${i?"#8f7aa8":"#ff8fa3"}"/><text x="${76+bw}" y="${y+17}" font-size="13" font-weight="800" fill="${i?"#c3b4d2":"#ff8fa3"}">${p} %</text>`});
+return s+'</svg>'};
+const pts=[[14,112],[26,92],[38,100],[50,72],[62,80],[74,54],[86,62]];
+const fitPanel=(x,curve,col,t,u)=>{let s=panel(x);s+=pts.map(([a,b])=>`<circle cx="${x+a}" cy="${b}" r="4" fill="#fff"/>`).join("");s+=`<path d="${curve}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/><text x="${x+52}" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${t}</text><text x="${x+52}" y="192" text-anchor="middle" font-size="11" fill="#c3b4d2">${u}</text>`;return s};
+const svgFit=`<svg viewBox="0 0 340 200" role="img" aria-label="Sous-apprentissage, bon modèle, surapprentissage" font-family="Inter,sans-serif">
+${fitPanel(4,"M14,96 L94,80","#8f7aa8","Trop simple","sous-apprentissage")}
+${fitPanel(118,"M128,114 Q170,86 210,54","#ff8fa3","Juste","généralise bien")}
+${fitPanel(232,"M242,112 L254,92 L266,100 L278,72 L290,80 L302,54 L314,62 L326,30","#ff6b81","Par cœur","surapprentissage")}</svg>`;
+const svgPrompt=()=>{const R=[["R","Rôle","« Tu es analyste data senior »"],["C","Contexte","« Pour le comité de direction de lundi »"],["T","Tâche","« Résume ce rapport en 3 risques »"],["F","Format","« 5 puces, 1 phrase chacune »"]];
+let s='<svg viewBox="0 0 340 214" role="img" aria-label="Anatomie d’un prompt R C T F" font-family="Inter,sans-serif">';
+R.forEach(([l,n,e],i)=>{const y=6+i*44;s+=`<rect x="6" y="${y}" width="38" height="38" rx="9" fill="#ff8fa3"/><text x="25" y="${y+26}" text-anchor="middle" font-size="19" font-weight="800" fill="#1a0f1f">${l}</text><rect x="50" y="${y}" width="284" height="38" rx="9" fill="#2f1d37"/><text x="60" y="${y+16}" font-size="13" font-weight="700" fill="#fff">${n}</text><text x="60" y="${y+31}" font-size="11" fill="#c3b4d2">${e}</text>`});
+return s+'<rect x="6" y="184" width="328" height="26" rx="9" fill="none" stroke="#8f7aa8" stroke-dasharray="5 4"/><text x="170" y="201" text-anchor="middle" font-size="12" font-weight="600" fill="#c3b4d2">+ exemples (few-shot) · « étape par étape »</text></svg>'};
+const svgAct=()=>{const L=[["Inacceptable","interdit · notation sociale","#ff8fa3"],["Risque élevé","encadré · crédit, recrutement","#d77a98"],["Risque limité","transparence · chatbot","#8f7aa8"],["Risque minimal","libre · anti-spam, jeux","#5a3a6e"]];
+let s='<svg viewBox="0 0 340 210" role="img" aria-label="Pyramide des risques de l’AI Act" font-family="Inter,sans-serif">';const hw=y=>70*(y-6)/196;
+L.forEach(([a,b,c],i)=>{const y0=6+i*49,y1=y0+49,m=(y0+y1)/2;s+=`<polygon points="${80-hw(y0)},${y0} ${80+hw(y0)},${y0} ${80+hw(y1)},${y1} ${80-hw(y1)},${y1}" fill="${c}" stroke="#1a0f1f" stroke-width="3"/><line x1="${80+hw(m)+4}" y1="${m}" x2="160" y2="${m}" stroke="#3d2a46"/><text x="166" y="${m-2}" font-size="13" font-weight="700" fill="#fff">${a}</text><text x="166" y="${m+14}" font-size="11" fill="#c3b4d2">${b}</text>`});
+return s+'</svg>'};
+
+const LESSONS=[
+{t:"Sept dates qui ont fait l’IA",svg:svgTimeline(),
+p:["<b>1950</b> : Alan Turing propose son test — une machine peut-elle se faire passer pour un humain en conversation ? <b>1956</b> : la conférence de Dartmouth donne son nom à l’« intelligence artificielle ».","Après deux <b>hivers de l’IA</b> (crédits coupés, promesses déçues), <b>1997</b> : Deep Blue (IBM) bat Kasparov aux échecs. <b>2012</b> : AlexNet écrase le concours d’images ImageNet et lance le deep learning.","<b>2016</b> : AlphaGo bat Lee Sedol au go. <b>2017</b> : l’article « Attention Is All You Need » invente le Transformer. <b>Fin 2022</b> : ChatGPT met l’IA générative dans toutes les mains."],
+img:"Une route à 7 bornes : un test, un nom, un échiquier, une photo, un plateau de go, un grand T, une bulle de discussion.",
+ret:"Turing 50 · Dartmouth 56 · Deep Blue 97 · AlexNet 2012 · AlphaGo 2016 · Transformer 2017 · ChatGPT 2022",
+key:[["Turing (1950) : le test de Turing",["turing"]],["Dartmouth (1956) : naissance du nom « IA »",["dartmouth","1956"]],["Deep Blue bat Kasparov aux échecs (1997)",["deep blue","kasparov"]],["AlexNet (2012) : décollage du deep learning",["alexnet","2012"]],["AlphaGo bat Lee Sedol au go (2016)",["alphago","sedol"]],["Transformer (2017)",["transformer","2017"]],["ChatGPT (fin 2022)",["chatgpt"]]]},
+{t:"Les poupées russes de l’IA",svg:svgDolls,
+p:["<b>IA</b> : toute machine qui imite une tâche intelligente — même avec des règles écrites à la main (système expert).","<b>Machine learning</b> : la machine apprend les règles à partir des données au lieu qu’on les code. Programmation classique : règles + données → réponses. ML : données + réponses → règles.","<b>Deep learning</b> : du ML avec des réseaux de neurones à nombreuses couches, champion des images, du son et du texte. <b>IA générative</b> : du deep learning qui crée du contenu nouveau (texte, image, code). Un <b>LLM</b> est un grand modèle de langage."],
+img:"Quatre poupées russes : la plus petite, l’IA générative, est la plus célèbre mais elle vit dans les trois autres.",
+ret:"Toute IA générative est du deep learning, mais toute IA n’est pas du machine learning.",
+key:[["IA = imiter une tâche intelligente",["imit","tache intelligente"]],["ML = apprendre les règles à partir des données",["machine learning","donnees"]],["Deep learning = réseaux de neurones à nombreuses couches",["couche","neurone","deep"]],["IA générative = crée du contenu nouveau",["generati","contenu"]],["Emboîtement IA ⊃ ML ⊃ DL ⊃ IA générative",["poupee","emboit","inclu","⊃"]]]},
+{t:"Trois façons d’apprendre",svg:svgLearn,
+p:["<b>Supervisé</b> : on donne des exemples <b>étiquetés</b> (photo + « chat »). Deux familles : <b>classification</b> (prédire une catégorie : fraude oui/non) et <b>régression</b> (prédire un nombre : un prix).","<b>Non supervisé</b> : pas d’étiquettes, la machine trouve seule des <b>groupes</b> (clustering) — par exemple des segments de clients.","<b>Renforcement</b> : un agent agit, reçoit des <b>récompenses ou pénalités</b> et apprend à maximiser la récompense (AlphaGo, robots)."],
+img:"Trois élèves : celui qui a le corrigé, l’explorateur qui range sa chambre sans consigne, le chien qui apprend pour une friandise.",
+ret:"Étiquettes = supervisé · Groupes = non supervisé · Récompense = renforcement",
+key:[["Supervisé : données étiquetées",["supervis","etiquet"]],["Classification = catégorie, régression = nombre",["classif","regress"]],["Non supervisé : trouver des groupes (clustering)",["cluster","groupe","non supervis"]],["Renforcement : récompense / pénalité",["renforcement","recompense"]]]},
+{t:"Le neurone, un vote pondéré",svg:svgNeuron,
+p:["Un neurone artificiel multiplie chaque <b>entrée</b> par un <b>poids</b>, additionne le tout avec un <b>biais</b>, puis applique une <b>fonction d’activation</b> (ReLU, sigmoïde) qui décide de la sortie.","<b>Apprendre</b> = ajuster les poids pour réduire l’erreur (la <b>fonction de perte</b>). La <b>rétropropagation</b> renvoie l’erreur vers l’arrière et la <b>descente de gradient</b> corrige les poids pas à pas.","Les neurones s’empilent en couches : entrée, <b>couches cachées</b>, sortie. « Profond » = beaucoup de couches cachées. Poids et biais forment les <b>paramètres</b> : 175 milliards pour GPT-3."],
+img:"Un jury qui vote : chaque juré a une voix plus ou moins lourde. Si le total dépasse le seuil, le jury dit « oui ».",
+ret:"Sortie = activation(Σ entrées × poids + biais). Apprendre = régler les poids.",
+key:[["Entrées multipliées par des poids",["poids"]],["Ajout d’un biais",["biais"]],["Fonction d’activation",["activation","relu","sigmo"]],["Apprendre = ajuster les poids pour réduire l’erreur",["erreur","perte","ajust"]],["Rétropropagation / descente de gradient",["retropropag","gradient"]]]},
+{t:"Un LLM, l’autocomplétion géante",svg:svgLLM(),
+p:["Le texte est découpé en <b>tokens</b> (morceaux de mots). Le modèle prédit le <b>token suivant</b> le plus probable, puis recommence, token après token.","Le <b>Transformer</b> utilise l’<b>attention</b> : chaque mot « regarde » les autres pour comprendre le contexte (« la souris » de l’ordinateur ou du chat ?). La <b>fenêtre de contexte</b> est la quantité de texte lue d’un coup.","La <b>température</b> règle le hasard : basse = prévisible, haute = créatif. Le modèle est <b>pré-entraîné</b> sur d’énormes corpus, puis ajusté (fine-tuning, RLHF) pour suivre des instructions."],
+img:"Le clavier de ton téléphone qui devine le mot suivant… mais nourri de milliards de pages.",
+ret:"Un LLM prédit le token suivant, grâce à l’attention du Transformer.",
+key:[["Texte découpé en tokens",["token"]],["Prédit le token suivant",["suivant","predi"]],["Attention / Transformer",["attention","transformer"]],["Température : prévisible ↔ créatif",["temperature"]],["Fenêtre de contexte",["fenetre","contexte"]],["Pré-entraînement puis fine-tuning / RLHF",["fine","rlhf","entrain"]]]},
+{t:"Entraîner, tester, se méfier du par-cœur",svg:svgFit,
+p:["Cycle de vie : collecter les données → nettoyer → <b>séparer entraînement / test</b> (souvent 80/20) → entraîner → évaluer → déployer (<b>inférence</b>) → surveiller.","<b>Surapprentissage</b> (overfitting) : parfait sur l’entraînement, mauvais sur des données nouvelles. <b>Sous-apprentissage</b> : modèle trop simple, mauvais partout.","Mesurer : <b>exactitude</b> (part de bonnes réponses), <b>précision</b> (parmi les alertes, combien sont vraies), <b>rappel</b> (parmi les vrais cas, combien sont trouvés). La matrice de confusion les rassemble."],
+img:"L’élève qui apprend le corrigé par cœur rate l’examen dès que les questions changent.",
+ret:"On évalue toujours sur des données jamais vues. Par cœur = overfitting.",
+key:[["Séparer entraînement / test",["test","split"]],["Surapprentissage = apprendre par cœur",["surapprent","overfit","par c"]],["Sous-apprentissage = trop simple",["sous-apprent","sous apprent","underfit","trop simple"]],["Précision vs rappel",["precision","rappel"]],["Cycle : données → entraîner → évaluer → déployer",["deploi","deploy","cycle","evalu"]]]},
+{t:"Bien parler à l’IA",svg:svgPrompt(),
+p:["Un bon prompt suit <b>R-C-T-F</b> : <b>Rôle</b>, <b>Contexte</b>, <b>Tâche</b>, <b>Format</b>. Ajoute des exemples : zéro exemple = <b>zero-shot</b>, quelques exemples = <b>few-shot</b>. Demander « étape par étape » = <b>chaîne de raisonnement</b>.","<b>Hallucination</b> : réponse fausse affirmée avec assurance. Réflexe : vérifier les chiffres et les sources.","<b>RAG</b> (génération augmentée par récupération) : le modèle cherche d’abord dans tes documents, puis répond. Et jamais de données confidentielles dans un outil non autorisé."],
+img:"Un perroquet très sûr de lui (hallucination) face à un étudiant qui passe l’examen à livre ouvert (RAG).",
+ret:"R-C-T-F : Rôle, Contexte, Tâche, Format. Puis toujours vérifier.",
+key:[["Rôle, Contexte, Tâche, Format",["role","format","rctf"]],["Few-shot : donner des exemples",["few","exemple"]],["Étape par étape / chaîne de raisonnement",["etape","raisonnement"]],["Hallucination → vérifier",["hallucin","verif"]],["RAG = livre ouvert sur tes documents",["rag","livre ouvert","document"]]]},
+{t:"IA responsable et AI Act",svg:svgAct(),
+p:["L’<b>AI Act</b> européen (adopté en 2024) classe les usages par <b>niveau de risque</b> : inacceptable (interdit, ex. notation sociale), élevé (obligations strictes), limité (transparence), minimal (libre).","En banque, l’évaluation de la <b>solvabilité pour un crédit</b> est un usage à <b>risque élevé</b>, comme le tri de CV. Un chatbot doit dire qu’il est une IA et les deepfakes doivent être signalés.","Les 6 principes d’IA responsable de Microsoft (AI-900) : <b>équité</b>, fiabilité et sécurité, confidentialité et sécurité, <b>inclusion</b>, <b>transparence</b>, <b>responsabilité</b>. Des données biaisées donnent des décisions biaisées."],
+img:"Une pyramide comme un feu : le sommet rose est interdit, la base sombre est libre. Le crédit est juste sous le sommet.",
+ret:"AI Act : 4 niveaux de risque. Le crédit bancaire = risque élevé.",
+key:[["AI Act (2024) : approche par les risques",["ai act","risque"]],["4 niveaux : inacceptable, élevé, limité, minimal",["inacceptable","minimal","limite"]],["Crédit / recrutement = risque élevé",["credit","recrut"]],["Transparence : chatbot, deepfake",["transparen","chatbot","deepfake"]],["Principes d’IA responsable (équité, inclusion…)",["equite","inclusion","responsab"]],["Biais dans les données",["biais"]]]}
+];
+
+const Q=[
+{l:0,type:"qcm",q:"Quel événement de 1956 donne son nom à l’intelligence artificielle ?",o:["La conférence de Dartmouth","Le test de Turing","La victoire de Deep Blue","Le premier perceptron"],a:0,e:"C’est à Dartmouth, en 1956, que John McCarthy et ses collègues baptisent le domaine."},
+{l:0,type:"ordre",q:"Remets ces jalons dans l’ordre chronologique.",items:["Test de Turing","Dartmouth","Deep Blue","AlexNet","Transformer","ChatGPT"],e:"1950 · 1956 · 1997 · 2012 · 2017 · 2022."},
+{l:0,type:"vf",q:"AlphaGo a battu Garry Kasparov aux échecs.",a:false,e:"Deep Blue bat Kasparov aux échecs (1997). AlphaGo bat Lee Sedol au go (2016)."},
+{l:0,type:"trou",q:"L’article « Attention Is All You Need » invente le Transformer en ___.",o:["2017","2012","2022","1997"],a:0,e:"2017 : le Transformer, base de tous les LLM actuels."},
+{l:1,type:"qcm",q:"Quel ensemble contient tous les autres ?",o:["L’IA","Le machine learning","Le deep learning","L’IA générative"],a:0,e:"IA ⊃ machine learning ⊃ deep learning ⊃ IA générative."},
+{l:1,type:"vf",q:"Un système expert à règles écrites à la main est de l’IA, mais pas du machine learning.",a:true,e:"Il imite une tâche intelligente, mais n’apprend rien des données."},
+{l:1,type:"assoc",q:"Associe chaque poupée à sa définition.",pairs:[["IA","imite une tâche intelligente"],["Machine learning","apprend des données"],["Deep learning","réseaux à nombreuses couches"],["IA générative","crée du contenu nouveau"]],e:"Du plus large au plus précis."},
+{l:1,type:"trou",q:"LLM signifie grand modèle de ___.",o:["langage","logique","lecture","liaison"],a:0,e:"Large Language Model : un grand modèle de langage."},
+{l:2,type:"qcm",q:"Prédire le prix d’un appartement à partir de ventes passées : quel apprentissage ?",o:["Supervisé (régression)","Supervisé (classification)","Non supervisé","Renforcement"],a:0,e:"Exemples étiquetés + un nombre à prédire = régression supervisée."},
+{l:2,type:"qcm",q:"Regrouper des clients en segments sans catégories prédéfinies :",o:["Non supervisé (clustering)","Supervisé","Renforcement","IA générative"],a:0,e:"Pas d’étiquettes : la machine trouve seule des groupes."},
+{l:2,type:"vf",q:"En renforcement, l’agent apprend grâce à des récompenses et des pénalités.",a:true,e:"Il cherche à maximiser la récompense, comme le chien et sa friandise."},
+{l:2,type:"assoc",q:"Associe l’indice au type d’apprentissage.",pairs:[["Étiquettes","Supervisé"],["Groupes","Non supervisé"],["Récompense","Renforcement"]],e:"Corrigé · rangement libre · friandise."},
+{l:3,type:"qcm",q:"Que fait un réseau de neurones quand il apprend ?",o:["Il ajuste ses poids","Il ajoute des données","Il écrit des règles","Il augmente sa mémoire"],a:0,e:"Apprendre = régler les poids pour réduire l’erreur."},
+{l:3,type:"trou",q:"Sortie = activation(Σ entrées × ___ + biais).",o:["poids","tokens","couches","étiquettes"],a:0,e:"Chaque entrée est multipliée par son poids."},
+{l:3,type:"vf",q:"« Deep » dans deep learning veut dire que le réseau a beaucoup de couches.",a:true,e:"Profond = de nombreuses couches cachées."},
+{l:3,type:"ordre",q:"Remets le calcul d’un neurone dans l’ordre.",items:["Recevoir les entrées","Multiplier par les poids","Additionner avec le biais","Appliquer l’activation","Donner la sortie"],e:"Entrées → poids → somme + biais → activation → sortie."},
+{l:4,type:"qcm",q:"Que prédit un LLM à chaque étape ?",o:["Le token suivant","La phrase entière d’un coup","Une réponse stockée en base","Le sujet de la question"],a:0,e:"Un token à la fois, comme une autocomplétion géante."},
+{l:4,type:"vf",q:"Une température élevée rend les réponses plus prévisibles.",a:false,e:"Température haute = plus de hasard, plus créatif. Basse = prévisible."},
+{l:4,type:"qcm",q:"Quel mécanisme relie chaque mot à son contexte dans un Transformer ?",o:["L’attention","La convolution","Le clustering","La récompense"],a:0,e:"« Attention Is All You Need »."},
+{l:4,type:"trou",q:"La quantité de texte qu’un modèle lit d’un coup s’appelle la fenêtre de ___.",o:["contexte","mémoire","sortie","calcul"],a:0,e:"La fenêtre de contexte, comptée en tokens."},
+{l:5,type:"qcm",q:"99 % de réussite à l’entraînement, 60 % sur des données nouvelles. Diagnostic ?",o:["Surapprentissage","Sous-apprentissage","Modèle parfait","Données manquantes"],a:0,e:"Il a appris le corrigé par cœur : overfitting."},
+{l:5,type:"ordre",q:"Remets le cycle de vie d’un modèle dans l’ordre.",items:["Collecter les données","Nettoyer","Séparer entraînement / test","Entraîner","Évaluer","Déployer"],e:"Puis surveiller le modèle en production."},
+{l:5,type:"vf",q:"On peut évaluer un modèle sur les données qui ont servi à l’entraîner.",a:false,e:"Toujours évaluer sur des données jamais vues (jeu de test)."},
+{l:5,type:"qcm",q:"Fraude : parmi les vraies fraudes, combien le modèle en trouve-t-il ?",o:["Le rappel","La précision","L’exactitude","La perte"],a:0,e:"Rappel = vrais cas trouvés. Précision = alertes justes."},
+{l:6,type:"assoc",q:"Associe chaque brique du prompt à son exemple.",pairs:[["Rôle","« Tu es analyste data »"],["Contexte","« Pour le comité de lundi »"],["Tâche","« Résume ce rapport »"],["Format","« En 5 puces »"]],e:"R-C-T-F."},
+{l:6,type:"qcm",q:"Donner 2 ou 3 exemples de réponses attendues dans le prompt s’appelle :",o:["Le few-shot","Le zero-shot","Le fine-tuning","Le RAG"],a:0,e:"Few-shot = quelques exemples dans le prompt."},
+{l:6,type:"vf",q:"Une hallucination est une réponse fausse présentée avec assurance.",a:true,e:"D’où le réflexe : vérifier chiffres et sources."},
+{l:6,type:"trou",q:"Le ___ fait chercher le modèle dans tes documents avant de répondre.",o:["RAG","RLHF","token","biais"],a:0,e:"RAG = examen à livre ouvert."},
+{l:7,type:"qcm",q:"Dans l’AI Act, l’évaluation de la solvabilité pour un crédit est classée :",o:["Risque élevé","Risque inacceptable","Risque limité","Risque minimal"],a:0,e:"Usage autorisé mais strictement encadré."},
+{l:7,type:"ordre",q:"Classe les niveaux de l’AI Act du plus grave au plus léger.",items:["Inacceptable","Élevé","Limité","Minimal"],e:"Du sommet rose à la base sombre de la pyramide."},
+{l:7,type:"vf",q:"Un chatbot doit indiquer à l’utilisateur qu’il parle à une IA.",a:true,e:"Obligation de transparence (risque limité)."},
+{l:7,type:"assoc",q:"Associe chaque usage à son niveau de risque.",pairs:[["Notation sociale","Interdit"],["Tri de CV","Risque élevé"],["Chatbot","Transparence"],["Filtre anti-spam","Risque minimal"]],e:"Inacceptable · élevé · limité · minimal."}
+];
+
+const CARDS=[
+[0,"1956 : que se passe-t-il ?","La conférence de <strong>Dartmouth</strong> donne son nom à l’intelligence artificielle."],
+[0,"Le test de Turing (1950)","Une machine réussit si elle se fait <strong>passer pour un humain</strong> en conversation."],
+[0,"2017 dans l’histoire de l’IA","Le <strong>Transformer</strong> (« Attention Is All You Need »)."],
+[1,"Les 4 poupées russes, de la plus grande à la plus petite","<strong>IA ⊃ machine learning ⊃ deep learning ⊃ IA générative</strong>"],
+[1,"Programmation classique vs machine learning","Classique : règles + données → réponses. <strong>ML : données + réponses → règles</strong>."],
+[1,"LLM","<strong>Large Language Model</strong> : IA générative de texte."],
+[2,"Classification vs régression","Classification = <strong>catégorie</strong>. Régression = <strong>nombre</strong>."],
+[2,"Clustering","Apprentissage <strong>non supervisé</strong> qui forme des groupes."],
+[2,"Renforcement : 3 mots-clés","<strong>Agent · action · récompense</strong>"],
+[3,"Formule du neurone","Sortie = <strong>activation(Σ entrées × poids + biais)</strong>"],
+[3,"Rétropropagation","Renvoyer l’<strong>erreur vers l’arrière</strong> pour corriger les poids."],
+[3,"Paramètres d’un modèle","Ses <strong>poids et biais</strong>, réglés pendant l’entraînement."],
+[4,"Token","Un <strong>morceau de mot</strong>, l’unité que lit et prédit un LLM."],
+[4,"Attention","Chaque mot <strong>regarde les autres</strong> pour comprendre le contexte."],
+[4,"Température","Basse = <strong>prévisible</strong>. Haute = <strong>créatif</strong>."],
+[5,"Surapprentissage (overfitting)","Excellent à l’entraînement, <strong>mauvais sur du neuf</strong> : le par-cœur."],
+[5,"Précision vs rappel","Précision = <strong>alertes justes</strong>. Rappel = <strong>vrais cas trouvés</strong>."],
+[5,"Pourquoi un jeu de test ?","Pour évaluer sur des <strong>données jamais vues</strong>."],
+[6,"R-C-T-F","<strong>Rôle · Contexte · Tâche · Format</strong>"],
+[6,"Hallucination","Réponse <strong>fausse mais assurée</strong>. Réflexe : vérifier."],
+[6,"RAG","Le modèle <strong>cherche dans tes documents</strong> avant de répondre : livre ouvert."],
+[7,"Les 4 niveaux de l’AI Act","<strong>Inacceptable · élevé · limité · minimal</strong>"],
+[7,"Les 6 principes d’IA responsable (Microsoft)","Équité · fiabilité et sécurité · confidentialité et sécurité · inclusion · transparence · <strong>responsabilité</strong>"],
+[7,"Biais algorithmique","Des <strong>données biaisées</strong> produisent des décisions injustes."]
+].map((c,i)=>({id:"c"+i,l:c[0],f:c[1],b:c[2]}));
+
+/* ================= ÉTAT ================= */
+const KEY="quizIA.v1",I=[0,1,3,7,14,30,60],TYPES={qcm:"QCM",vf:"Vrai ou faux",trou:"Texte à trous",ordre:"Remettre dans l’ordre",assoc:"Associer"};
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({xp:0,stars:{},cards:{},sheets:{},days:[],dayXp:{},best:0,draft:{},seen:{}},S||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ds(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
+const nice=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})};
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const streak=()=>{let n=0,d=new Date();if(!S.days.includes(ds(d)))d.setDate(d.getDate()-1);while(S.days.includes(ds(d))){n++;d.setDate(d.getDate()-1)}return n};
+const hdr=()=>{document.getElementById("pill").textContent=`${S.xp} XP · ${streak()} j`};
+const touch=()=>{const t=today();if(!S.days.includes(t))S.days.push(t);save();hdr()};
+const addXp=n=>{S.xp+=n;S.dayXp[today()]=(S.dayXp[today()]||0)+n;touch()};
+let AC=null;const beep=ok=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=ok?880:220;o.type=ok?"sine":"triangle";g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);o.start();o.stop(AC.currentTime+.26)}catch(e){}};
+const $=id=>document.getElementById(id);
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+
+/* ================= NAVIGATION ================= */
+let tab="cours",curL=null,G=null,C={queue:null,rev:false,t:null},F={l:0,phase:"write",auto:[]};
+const show=t=>{tab=t;clearTimeout(C.t);document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+({cours:rCours,jeux:rJeux,cartes:rCartes,fb:rFb,game:()=>{}})[t]();window.scrollTo(0,0)};
+
+/* ================= COURS ================= */
+function rCours(){const v=$("v-cours");
+if(curL===null){v.innerHTML=`<div class="card"><h2>Ton parcours</h2><p class="muted">8 leçons, une image forte par leçon. À la fin de chaque leçon, le quiz démarre tout seul.</p></div>`+
+LESSONS.map((L,i)=>`<button class="node ${S.stars[i]?"done":""}" data-act="lesson" data-i="${i}"><span class="n">${i+1}</span><span class="tt">${L.t}</span><span class="st">${starStr(S.stars[i]||0)}</span></button>`).join("");return}
+const L=LESSONS[curL];S.seen[curL]=1;save();
+v.innerHTML=`<article class="card lesson"><div class="k">Leçon ${curL+1} sur 8</div><h2>${L.t}</h2><div class="fig">${L.svg}</div>${L.p.map(x=>`<p>${x}</p>`).join("")}
+<div class="img"><div class="t">Image à retenir</div>${L.img}</div><div class="ret"><div class="t">À retenir</div><div class="m">${L.ret}</div></div>
+<div class="row"><button class="btn" data-act="lq" data-i="${curL}">J’ai compris, au quiz</button></div>
+<div class="row"><button class="btn ghost" data-act="path">Toutes les leçons</button>${curL<7?`<button class="btn ghost" data-act="lesson" data-i="${curL+1}">Leçon suivante</button>`:""}</div></article>`}
+
+function countdown(cb){const c=$("cd"),s=c.querySelector("span");let n=3;s.textContent=n;c.classList.add("on");const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);c.classList.remove("on");cb()}else s.textContent=n},700)}
+
+/* ================= JEUX ================= */
+function rJeux(){const dx=S.dayXp[today()]||0,goal=50;
+$("v-jeux").innerHTML=`<div class="card"><h2>Jeux</h2><div class="goal"><span class="muted">Objectif du jour</span><div class="bar"><i style="width:${Math.min(100,dx/goal*100)}%"></i></div><b>${dx}/${goal} XP</b></div>
+<p class="muted">Série de jours : <b>${streak()}</b> · Meilleur combo : <b>×${S.best}</b> · Total : <b>${S.xp} XP</b></p>
+<button class="btn" data-act="mode" data-m="mix">Mix complet · 15 questions</button>
+<div class="grid2" style="margin-top:8px">${Object.keys(TYPES).map(k=>`<button class="btn ghost" data-act="mode" data-m="${k}">${TYPES[k]}</button>`).join("")}<button class="btn ghost" data-act="mode" data-m="retry">Mes erreurs</button></div></div>
+<div class="card"><div class="k">Par leçon</div>${LESSONS.map((L,i)=>`<button class="node ${S.stars[i]?"done":""}" data-act="lq" data-i="${i}"><span class="n">${i+1}</span><span class="tt">${L.t}</span><span class="st">${starStr(S.stars[i]||0)}</span></button>`).join("")}</div>`}
+
+function startGame(list,title,lesson){if(!list.length){alertBox("Aucune question ici pour l’instant.");return}
+G={qs:list.map(q=>Object.assign({},q)),n:list.length,i:0,ok:0,combo:0,gain:0,title,lesson,miss:[]};show("game");rQ()}
+function alertBox(m){$("v-jeux").insertAdjacentHTML("afterbegin",`<div class="card muted">${m}</div>`)}
+function rQ(){const q=G.qs[G.i];G.done=false;
+let h=`<div class="card"><div class="bar"><i style="width:${G.i/G.qs.length*100}%"></i></div><div class="qmeta"><span>${TYPES[q.type]}${q.retry?" · 2e chance":""}</span><span>Combo ×${G.combo}</span></div><h3 class="q">${q.type==="trou"?q.q.replace("___",'<span class="blank" id="blank">?</span>'):q.q}</h3><div id="qb"></div></div>`;
+$("v-game").innerHTML=h;
+if(q.type==="qcm"){q.sh=shuf(q.o.map((t,i)=>i));$("qb").innerHTML=q.sh.map(i=>`<button class="opt" data-act="opt" data-v="${i}">${q.o[i]}</button>`).join("")}
+if(q.type==="vf")$("qb").innerHTML=`<div class="vf"><button class="opt" data-act="opt" data-v="1">Vrai</button><button class="opt" data-act="opt" data-v="0">Faux</button></div>`;
+if(q.type==="trou"){q.sh=shuf(q.o.map((t,i)=>i));$("qb").innerHTML=`<div class="chips">${q.sh.map(i=>`<button class="chip" data-act="opt" data-v="${i}">${q.o[i]}</button>`).join("")}</div>`}
+if(q.type==="ordre"){G.pool=shuf(q.items.map((t,i)=>i));G.ord=[];drawOrd()}
+if(q.type==="assoc"){G.as={R:shuf(q.pairs.map((p,i)=>i)),sel:null,done:[],err:0};drawAs()}}
+function drawOrd(){const q=G.qs[G.i];$("qb").innerHTML=`<div class="slots">${G.ord.length?G.ord.map((i,k)=>`<button class="chip" data-act="ordDel" data-k="${k}">${k+1}. ${q.items[i]}</button>`).join(""):'<span class="muted">Touche les étiquettes dans le bon ordre</span>'}</div><div class="chips">${G.pool.map(i=>`<button class="chip ${G.ord.includes(i)?"gone":""}" data-act="ordAdd" data-v="${i}">${q.items[i]}</button>`).join("")}</div>`}
+function drawAs(){const q=G.qs[G.i],A=G.as;$("qb").innerHTML=`<p class="muted" style="margin-top:0">Touche un élément à gauche, puis son partenaire à droite.</p><div class="as"><div class="chips" style="flex-direction:column">${q.pairs.map((p,i)=>`<button class="chip ${A.done.includes(i)?"good":A.sel===i?"sel":""}" data-act="asL" data-v="${i}" ${A.done.includes(i)?"disabled":""}>${p[0]}</button>`).join("")}</div><div class="chips" style="flex-direction:column">${A.R.map(j=>`<button class="chip ${A.done.includes(j)?"good":""}" data-act="asR" data-v="${j}" ${A.done.includes(j)?"disabled":""}>${q.pairs[j][1]}</button>`).join("")}</div></div>`}
+
+const OKW=["Bien vu !","Exact !","Bravo !","Parfait !","C’est ça !"],KOW=["Pas tout à fait.","Presque !","On la revoit à la fin.","Raté, mais retiens ceci :"];
+function answer(ok,extra){if(G.done)return;G.done=true;const q=G.qs[G.i];let gain=0;
+if(ok){G.combo++;if(!q.retry)G.ok++;gain=10+Math.min(G.combo-1,5)*2;G.gain+=gain;addXp(gain);if(G.combo>S.best){S.best=G.combo;save()}}
+else{G.combo=0;if(!q.retry){G.qs.push(Object.assign({},q,{retry:true}));G.miss.push(q)}}
+beep(ok);const ms=ok?2600:5000;const sh=$("sheet");sh.className="sheet on "+(ok?"ok":"ko");
+sh.innerHTML=`<div class="in"><b class="v">${pick(ok?OKW:KOW)}</b>${ok?` <b>+${gain} XP</b>`:""}<p>${extra||""}${q.e}</p><div class="auto"><i id="autobar" style="animation-duration:${ms}ms"></i></div><div class="row"><button class="btn ghost" data-act="pause" id="pz">Pause</button><button class="btn" data-act="next">Suivant</button></div></div>`;
+G.t=setTimeout(next,ms)}
+function next(){clearTimeout(G.t);$("sheet").className="sheet";G.i++;if(G.i>=G.qs.length)endGame();else rQ()}
+function endGame(){const pct=G.ok/G.n,st=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
+if(G.lesson!=null){S.stars[G.lesson]=Math.max(S.stars[G.lesson]||0,st)}
+const m=new Set((S.miss||[]).map(x=>x.q));G.miss.forEach(q=>m.add(q.q));S.miss=[...m].map(q=>({q}));if(st===3&&G.lesson!=null)S.miss=S.miss.filter(x=>!Q.some(q=>q.l===G.lesson&&q.q===x.q));save();
+$("v-game").innerHTML=`<div class="card" style="text-align:center"><div class="k">${G.title}</div><div class="stars">${starStr(st)}</div><div class="big">${G.ok}/${G.n}</div><p class="muted">+${G.gain} XP · série de jours : ${streak()}</p>
+${G.miss.length?`<div class="img" style="text-align:left"><div class="t">À revoir</div>${G.miss.map(q=>"• "+q.e).join("<br>")}</div>`:""}
+<div class="row"><button class="btn ghost" data-act="replay">Rejouer</button>${G.lesson!=null&&G.lesson<7?`<button class="btn" data-act="lesson" data-i="${G.lesson+1}">Leçon suivante</button>`:`<button class="btn" data-act="tab" data-t="jeux">Retour aux jeux</button>`}</div></div>`}
+
+/* ================= CARTES ================= */
+const box=id=>S.cards[id]?S.cards[id].b:-1;
+const due=c=>!S.cards[c.id]||S.cards[c.id].d<=today();
+function rCartes(){clearTimeout(C.t);const v=$("v-cartes");
+if(!C.queue)C.queue=CARDS.filter(due).map(c=>c.id);
+if(!C.queue.length){const nx=CARDS.map(c=>S.cards[c.id]&&S.cards[c.id].d).filter(Boolean).sort()[0];
+v.innerHTML=`<div class="card" style="text-align:center"><h2>Rien à réviser</h2><p class="muted">Prochaine carte due : <b>${nx?nice(nx):"—"}</b></p>${ladder(-2)}<div class="row"><button class="btn ghost" data-act="cardsAll">Tout réviser quand même</button></div></div>`;return}
+const c=CARDS.find(x=>x.id===C.queue[0]),b=box(c.id),cur=Math.max(b,0),hard=Math.max(cur,1),easy=Math.min(Math.max(cur,1)+1,6);
+v.innerHTML=`<div class="card"><div class="qmeta"><span>Leçon ${c.l+1} · ${C.queue.length} à réviser</span><span>${b<0?"Nouvelle":"Boîte J"+I[b]}</span></div>
+<div class="flash" data-act="cardReveal"><div class="f">${c.f}</div>${C.rev?`<div class="b">${c.b}</div>`:`<p class="muted" style="margin:14px 0 6px">Touche pour révéler</p><div class="auto"><i style="animation-duration:6000ms"></i></div>`}</div>
+${C.rev?`<div class="rate"><button class="btn b0" data-act="rate" data-v="0">À revoir<br><small>J0</small></button><button class="btn b1" data-act="rate" data-v="1">Difficile<br><small>J+${I[hard]}</small></button><button class="btn b2" data-act="rate" data-v="2">Facile<br><small>J+${I[easy]}</small></button></div>`:""}
+<p class="muted" style="margin:14px 0 6px">Méthode des J</p>${ladder(b)}</div>`;
+if(!C.rev)C.t=setTimeout(()=>{C.rev=true;rCartes()},6000)}
+const ladder=b=>`<div class="ladder">${I.map((d,i)=>`<span class="${i===b?"on":""}">J${d}</span>`).join("")}</div>`;
+function rate(v){const id=C.queue.shift(),cur=Math.max(box(id),0);let nb;
+if(v===0){nb=0;C.queue.push(id)}else if(v===1)nb=Math.max(cur,1);else nb=Math.min(Math.max(cur,1)+1,6);
+S.cards[id]={b:nb,d:plus(I[nb])};addXp(2);C.rev=false;rCartes()}
+
+/* ================= FEUILLE BLANCHE ================= */
+function rFb(){const v=$("v-fb"),L=LESSONS[F.l],sh=S.sheets[F.l];
+let h=`<div class="card"><h2>Feuille blanche</h2><p class="muted">Choisis une leçon, écris tout ce dont tu te souviens sans regarder, puis compare.</p><label class="muted" for="fbSel">Leçon</label>
+<select id="fbSel" style="width:100%;min-height:48px;border-radius:12px;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);font:16px Inter,sans-serif;padding:8px;margin:6px 0 12px">${LESSONS.map((x,i)=>`<option value="${i}" ${i===F.l?"selected":""}>${i+1}. ${x.t}</option>`).join("")}</select>`;
+if(F.phase==="write")h+=`<textarea id="fbText" placeholder="Dates, mots-clés, définitions, exemples…">${(S.draft[F.l]||"").replace(/</g,"&lt;")}</textarea><div class="row"><button class="btn" data-act="fbCompare">Comparer à l’essentiel</button></div>`;
+if(F.phase==="check")h+=`<p class="muted">Coche les points que tu as vraiment écrits. Pré-cochés d’après tes mots-clés.</p>${L.key.map((k,i)=>`<label class="check"><input type="checkbox" class="fbk" ${F.auto[i]?"checked":""}><span>${k[0]}</span></label>`).join("")}<div class="row"><button class="btn" data-act="fbSave">Valider mon score</button></div>`;
+if(F.phase==="done")h+=`<div style="text-align:center"><div class="big">${F.pct} %</div><p>${F.pct>=80?"Excellent, la leçon est solide.":F.pct>=50?"Bonne base, encore un passage.":"À reprendre : relis la leçon puis recommence."}</p><p class="muted">Prochaine feuille blanche : <b>${sh.b===0?"aujourd’hui":nice(sh.d)}</b> (J${I[sh.b]})</p></div><div class="row"><button class="btn ghost" data-act="lesson" data-i="${F.l}">Relire la leçon</button><button class="btn" data-act="fbAgain">Nouvelle feuille</button></div>`;
+h+=`</div><div class="card"><div class="k">Calendrier des feuilles blanches</div><table class="sched">${LESSONS.map((x,i)=>{const s=S.sheets[i];return `<tr><td>${i+1}. ${x.t}</td><td>${s?(s.d<=today()?"à faire":nice(s.d)):"jamais faite"}</td></tr>`}).join("")}</table></div>`;
+v.innerHTML=h}
+function fbSave(){const boxes=[...document.querySelectorAll(".fbk")],got=boxes.filter(b=>b.checked).length,pct=Math.round(got/boxes.length*100),s=S.sheets[F.l],cur=s?s.b:-1;
+const nb=pct>=80?Math.min(Math.max(cur,0)+1,6):pct>=50?Math.max(cur,1):0;S.sheets[F.l]={b:nb,d:plus(I[nb]),last:pct};delete S.draft[F.l];addXp(Math.round(pct/5));F.pct=pct;F.phase="done";rFb()}
+
+/* ================= ÉVÉNEMENTS ================= */
+const ACT={
+tab:b=>{if(b.dataset.t==="cours")curL=null;show(b.dataset.t)},
+lesson:b=>{curL=+b.dataset.i;show("cours")},
+path:()=>{curL=null;rCours();window.scrollTo(0,0)},
+lq:b=>{const i=+b.dataset.i;countdown(()=>startGame(shuf(Q.filter(q=>q.l===i)),"Leçon "+(i+1)+" · "+LESSONS[i].t,i))},
+mode:b=>{const m=b.dataset.m;if(m==="mix")return startGame(shuf(Q).slice(0,15),"Mix complet",null);
+if(m==="retry"){const set=new Set((S.miss||[]).map(x=>x.q));return startGame(shuf(Q.filter(q=>set.has(q.q))),"Mes erreurs",null)}
+startGame(shuf(Q.filter(q=>q.type===m)),TYPES[m],null)},
+opt:b=>{if(G.done)return;const q=G.qs[G.i],v=+b.dataset.v;let ok;
+if(q.type==="vf"){ok=(v===1)===q.a;document.querySelectorAll("#qb .opt").forEach(x=>{x.disabled=true;if((+x.dataset.v===1)===q.a)x.classList.add("good")});if(!ok)b.classList.add("bad")}
+else{ok=v===q.a;document.querySelectorAll("#qb [data-act=opt]").forEach(x=>{x.disabled=true;if(+x.dataset.v===q.a)x.classList.add("good")});if(!ok)b.classList.add("bad");if(q.type==="trou"){const bl=$("blank");bl.textContent=q.o[q.a]}}
+answer(ok)},
+ordAdd:b=>{if(G.done)return;const v=+b.dataset.v;if(G.ord.includes(v))return;G.ord.push(v);drawOrd();const q=G.qs[G.i];
+if(G.ord.length===q.items.length){const ok=G.ord.every((x,k)=>x===k);document.querySelectorAll(".slots .chip").forEach((c,k)=>c.classList.add(G.ord[k]===k?"good":"bad"));answer(ok,ok?"":"Bon ordre : "+q.items.join(" → ")+". ")}},
+ordDel:b=>{if(G.done)return;G.ord.splice(+b.dataset.k,1);drawOrd()},
+asL:b=>{if(G.done)return;G.as.sel=+b.dataset.v;drawAs()},
+asR:b=>{if(G.done||G.as.sel===null)return;const A=G.as,j=+b.dataset.v,q=G.qs[G.i];
+if(j===A.sel){A.done.push(j);A.sel=null;drawAs();if(A.done.length===q.pairs.length)answer(A.err===0,A.err?`${A.err} erreur(s). `:"")}
+else{A.err++;beep(false);b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400)}},
+pause:b=>{if(G.t&&b.dataset.p!=="1"){clearTimeout(G.t);G.t=null;const a=$("autobar");if(a)a.style.animationPlayState="paused";b.textContent="Reprendre";b.dataset.p="1"}
+else{b.dataset.p="";b.textContent="Pause";next()}},
+next:()=>next(),
+replay:()=>{if(G.lesson!=null)ACT.lq({dataset:{i:G.lesson}});else startGame(shuf(G.qs.filter(q=>!q.retry)),G.title,null)},
+cardReveal:()=>{if(C.rev)return;clearTimeout(C.t);C.rev=true;rCartes()},
+rate:b=>rate(+b.dataset.v),
+cardsAll:()=>{C.queue=shuf(CARDS.map(c=>c.id));C.rev=false;rCartes()},
+fbCompare:()=>{const t=norm(($("fbText")||{}).value||"");F.auto=LESSONS[F.l].key.map(k=>k[1].some(w=>t.includes(norm(w))));F.phase="check";rFb()},
+fbSave:()=>fbSave(),
+fbAgain:()=>{F.phase="write";rFb()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b)});
+document.addEventListener("input",e=>{if(e.target.id==="fbText"){S.draft[F.l]=e.target.value;save()}});
+document.addEventListener("change",e=>{if(e.target.id==="fbSel"){F.l=+e.target.value;F.phase="write";rFb()}});
+hdr();show("cours");
+}
+</script>
+</body>
+</html>

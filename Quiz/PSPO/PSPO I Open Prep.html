@@ -1,0 +1,591 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>PSPO I Open Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column (560px max), top status bar, bottom tab bar; lessons, games and exams open full-screen over the tabs */
+:root{--bg:#ffffff;--card:#f4f7f3;--line:#e0e5de;--ink:#1d2a33;--muted:#5d6c77;
+--ok:#58cc02;--okd:#46a302;--oks:#e2f8cf;--ko:#ff4b4b;--kod:#d43838;--kos:#ffe1e1;
+--blue:#1c6bc7;--blues:#e0eefc;--green:#3b8a14;--greens:#e2f3d4;--accent:#c76206;--accents:#ffedd8;
+--gold:#a87b00;--golds:#fff2c2;--pur:#7650d4;--purs:#eee6ff;--red:#c93434;--reds:#ffe4e4;--onbtn:#ffffff;
+--font:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121d22;--card:#1a2930;--line:#33454e;--ink:#eef3f6;--muted:#9eb0bb;
+--oks:#1f3914;--kos:#3e1c1f;--blue:#62a8f2;--blues:#14314d;--green:#7ccb4d;--greens:#1d3316;--accent:#f39a45;--accents:#3a2914;
+--gold:#e6bb38;--golds:#382f12;--pur:#ad90f4;--purs:#2a2246;--red:#ff7d7d;--reds:#3e1c1f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121d22;--card:#1a2930;--line:#33454e;--ink:#eef3f6;--muted:#9eb0bb;
+--oks:#1f3914;--kos:#3e1c1f;--blue:#62a8f2;--blues:#14314d;--green:#7ccb4d;--greens:#1d3316;--accent:#f39a45;--accents:#3a2914;
+--gold:#e6bb38;--golds:#382f12;--pur:#ad90f4;--purs:#2a2246;--red:#ff7d7d;--reds:#3e1c1f;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 var(--font);overflow-x:clip}
+.app{max-width:560px;margin:0 auto;padding-block:10px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+b{font-weight:900}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.2}
+.pill{font-weight:900;font-size:16px;white-space:nowrap}
+.muted{color:var(--muted);font-size:15px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px 16px;font:900 18px var(--font);color:var(--onbtn);background:var(--ok);box-shadow:0 5px 0 var(--okd);cursor:pointer;min-height:54px;margin-top:14px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--okd)}
+.btn.blue{background:var(--blue);box-shadow:0 5px 0 color-mix(in srgb,var(--blue) 70%,#000)}
+.btn.ghost{background:transparent;color:var(--blue);box-shadow:none;border:2px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sticky{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2}
+/* tabs */
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+.nav button{border:0;background:none;color:var(--muted);font:800 13px var(--font);display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:12px;cursor:pointer}
+.nav button span{font-size:24px;line-height:1}
+.nav button[aria-current="page"]{color:var(--blue);background:var(--blues)}
+/* hub */
+.hello{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:14px 16px;margin-bottom:14px}
+.hello svg{width:70px;height:70px;flex:none}
+.hello .t{font-weight:900;font-size:19px;line-height:1.25}
+.goal{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}.goal i{display:block;height:100%;background:var(--gold);border-radius:8px}
+.sec{font-weight:900;font-size:14px;color:var(--muted);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.memo{border:2px solid var(--gold);background:var(--golds);border-radius:18px;padding:12px 14px}
+.memo .k{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:8px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.nums div{background:var(--bg);border-radius:12px;padding:6px 8px;text-align:center}
+.nums b{display:block;font-size:20px;line-height:1.1}.nums span{font-size:12px;font-weight:800;color:var(--muted);line-height:1.2;display:block}
+.path{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
+.node{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;font:inherit;color:var(--ink);width:200px}
+.node:nth-child(4n+2){transform:translateX(-60px)}.node:nth-child(4n){transform:translateX(60px)}
+.node .disc{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:38px;color:#fff;border-bottom:7px solid rgba(0,0,0,.22)}
+.node .nt{font-weight:900;font-size:16px;text-align:center;line-height:1.2}
+.node .cr{font-size:15px;color:var(--gold);font-weight:900}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px 14px;margin-bottom:10px;cursor:pointer;font:inherit}
+.row .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;flex:none}
+.row .ti{font-size:17px;font-weight:900;line-height:1.25}.row .st{font-size:14px;font-weight:800;color:var(--muted)}
+.row>span:nth-child(2){flex:1;min-width:0}
+/* lesson */
+.hud{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.x{border:2px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px;font:900 18px var(--font);width:44px;height:44px;cursor:pointer;flex:none}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .3s}
+.kk{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;margin-top:10px}
+.lh{font-size:24px;font-weight:900;line-height:1.15;margin:2px 0 10px;text-wrap:balance}
+.lp{font-size:17px;line-height:1.5;margin:10px 0 0}
+.ret{margin-top:12px;border-radius:16px;padding:8px 14px;background:var(--golds);border:2px solid var(--gold)}
+.ret .t{font-size:12px;font-weight:900;text-transform:uppercase;color:var(--accent)}.ret .m{font-size:18px;font-weight:900;line-height:1.25}
+.ill{border-radius:20px;padding:14px}
+.stat{text-align:center}.stat .e{font-size:42px;line-height:1}.stat .n{font-size:clamp(34px,10vw,50px);font-weight:900;line-height:1;margin-top:6px}.stat .l{font-size:15px;font-weight:800;margin-top:6px;color:var(--ink)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.trio div{background:var(--bg);border-radius:14px;padding:10px 4px}.trio .e{font-size:30px;line-height:1}.trio .l{font-size:14px;font-weight:900;margin-top:4px;color:var(--ink);line-height:1.2}
+.steps{display:flex;flex-direction:column;gap:8px}
+.steps div{display:flex;gap:10px;align-items:center}.steps .d{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;flex:none}
+.steps .t{font-weight:900;font-size:16px;color:var(--ink)}.steps .l{font-size:14px;font-weight:700;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:var(--bg);border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center}
+.vs .e{font-size:34px;line-height:1}.vs .n{font-size:20px;font-weight:900;line-height:1.1;margin-top:4px}.vs .l{font-size:13px;font-weight:800;color:var(--ink);line-height:1.2;margin-top:2px}
+.vs .o{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900}
+.bars .r{margin:6px 0}.bars .lab{display:flex;justify-content:space-between;font-weight:900;color:var(--ink)}.bars .tr{height:14px;border-radius:8px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:3px}.bars .tr i{display:block;height:100%;border-radius:8px}
+/* quiz */
+.hearts{font-size:20px;white-space:nowrap}.clock{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 2px}.timer i{display:block;height:100%;background:var(--gold)}
+.combo{font-weight:900;color:var(--accent);font-size:16px;min-height:24px}
+.qt{font-size:14px;font-weight:900;color:var(--muted);text-transform:uppercase}
+.qq{font-size:20px;font-weight:900;line-height:1.3;margin:4px 0 14px}
+.opt{display:block;width:100%;text-align:left;font:800 17px/1.3 var(--font);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:12px 14px;margin-bottom:10px;cursor:pointer;min-height:52px}
+.opt.sel{border-color:var(--blue);background:var(--blues)}.opt.good{border-color:var(--ok);background:var(--oks)}.opt.bad{border-color:var(--ko);background:var(--kos)}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tf .opt{text-align:center;font-size:21px}
+.sheet{position:fixed;left:0;right:0;bottom:0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));transform:translateY(110%);transition:transform .25s,visibility .25s;visibility:hidden;z-index:8}
+.sheet.on{transform:none;visibility:visible}.sheet.ok{background:var(--oks)}.sheet.ko{background:var(--kos)}
+.sheet .in{max-width:560px;margin:0 auto}.sheet .h{font-size:22px;font-weight:900}.sheet.ok .h{color:var(--okd)}.sheet.ko .h{color:var(--kod)}
+.sheet .m{font-size:17px;margin-top:4px;line-height:1.4}.sheet .rw{display:flex;gap:10px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sheet.ok .h{color:var(--ok)}:root:not([data-theme="light"]) .sheet.ko .h{color:var(--ko)}}
+:root[data-theme="dark"] .sheet.ok .h{color:var(--ok)}:root[data-theme="dark"] .sheet.ko .h{color:var(--ko)}
+.count{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;z-index:9;text-align:center}
+.count.on{display:grid}.count .n{font-size:120px;font-weight:900;color:var(--ok);line-height:1}.count .l{font-size:22px;font-weight:900}
+/* results */
+.big{text-align:center}.big .stars{font-size:48px;letter-spacing:6px;color:var(--gold)}.big .sc{font-size:58px;font-weight:900;line-height:1}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.tiles div{border:2px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center}.tiles b{display:block;font-size:24px}.tiles span{font-size:13px;font-weight:800;color:var(--muted)}
+.miss{background:var(--kos);border-radius:14px;padding:10px 14px;margin-top:8px;font-size:16px}
+.miss .q{font-weight:900}.miss .a{color:var(--kod);font-weight:900;margin-top:4px}
+.pass{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:900;margin-top:8px}
+/* order & match */
+.slots{min-height:60px;border:2px dashed var(--line);border-radius:16px;padding:8px;margin-bottom:12px}
+.tile{display:block;width:100%;text-align:left;font:800 16px var(--font);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.tile.good{border-color:var(--ok);background:var(--oks)}.tile.bad{border-color:var(--ko);background:var(--kos)}.tile.sel{border-color:var(--blue);background:var(--blues)}
+.tile[disabled]{cursor:default}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mgrid .tile{text-align:center;min-height:64px;font-size:15px}
+/* cards */
+.fc{border:2px solid var(--line);border-bottom-width:6px;border-radius:24px;min-height:280px;padding:22px 18px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;margin-top:12px;background:var(--bg);color:var(--ink);font:inherit;width:100%}
+.fc .q{font-size:23px;font-weight:900;line-height:1.3}.fc .a{font-size:22px;font-weight:900;color:var(--green);margin-top:16px;line-height:1.3}
+.fc .hint{font-size:14px;color:var(--muted);margin-top:14px}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn.red{background:var(--ko);box-shadow:0 5px 0 var(--kod)}
+/* blank sheet */
+textarea{width:100%;min-height:200px;font:600 17px/1.45 var(--font);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:2px solid var(--line);border-radius:14px;margin-top:8px;font-weight:800;cursor:pointer}
+.ck input{width:24px;height:24px;flex:none;accent-color:var(--ok);margin:0}
+.box{background:var(--card);border-radius:18px;padding:14px;margin-top:12px}
+.empty{text-align:center;padding:26px 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <div class="top"><h1>PSPO I Open Prep</h1><span class="pill" id="pDay">📅</span><span class="pill" id="pStreak">🔥 0</span><span class="pill" id="pXp">⚡ 0</span></div>
+  <main id="main"></main>
+  <section id="run" hidden></section>
+</div>
+<nav class="nav" id="nav" aria-label="Sections">
+  <button data-tab="cours" aria-current="page"><span>📘</span>Cours</button>
+  <button data-tab="jeux"><span>🎮</span>Jeux</button>
+  <button data-tab="cartes"><span>🃏</span>Cartes</button>
+  <button data-tab="blanc"><span>📝</span>Feuille blanche</button>
+</nav>
+<div class="sheet" id="sheet"><div class="in"><div class="h" id="sH"></div><div class="m" id="sM"></div><div class="rw"><button class="btn ghost" id="sPause" style="flex:1">⏸ Pause</button><button class="btn" id="sGo" style="flex:2">Continuer</button></div></div></div>
+<div class="count" id="count"><div><div class="n" id="cN">3</div><div class="l">Le défi commence !</div></div></div>
+
+<script>
+(()=>{
+/* ================= CONTENT ================= */
+const UNITS=[
+{id:1,t:"Théorie et valeurs",e:"🧪",c:"blue",slides:[
+ {h:"Scrum repose sur l’empirisme",ill:{type:"trio",items:[["👁️","Transparence"],["🔍","Inspection"],["🔄","Adaptation"]]},p:"La connaissance vient de l’<b>expérience</b> et des décisions prises sur ce qui est <b>observé</b>. Scrum y ajoute le <b>lean thinking</b> : réduire le gaspillage et se concentrer sur l’essentiel.",r:"3 piliers : transparence, inspection, adaptation"},
+ {h:"Les piliers se tiennent",ill:{type:"steps",items:[["Transparence","rend l’inspection possible"],["Inspection","détecte les écarts"],["Adaptation","au plus vite"]]},p:"Sans <b>transparence</b>, l’inspection trompe et gaspille. Dès qu’un écart sort des limites acceptables, on <b>s’adapte au plus vite</b>.",r:"Inspection sans transparence = trompeuse"},
+ {h:"Les 5 valeurs Scrum",ill:{type:"chips",items:["Commitment","Focus","Openness","Respect","Courage"]},p:"Elles guident le travail et le comportement de l’équipe et donnent vie aux piliers. Piège : <b>Speed</b> ou <b>Quality</b> ne sont pas des valeurs Scrum.",r:"C-F-O-R-C"},
+ {h:"Un cadre léger et incomplet",ill:{type:"vs",a:["🧩","Cadre","léger, incomplet"],b:["📕","Méthode","tout prescrit"]},p:"Scrum définit le minimum : <b>3 redevabilités, 5 événements, 3 artefacts</b>. User stories, story points ou burn-down sont des pratiques au choix.",r:"Itératif et incrémental"}]},
+{id:2,t:"La Scrum Team",e:"👥",c:"green",slides:[
+ {h:"Une équipe, trois redevabilités",ill:{type:"trio",items:[["👑","Product Owner"],["🧭","Scrum Master"],["🛠️","Developers"]]},p:"Pas de sous-équipes ni de hiérarchie. Une petite équipe soudée de <b>10 personnes ou moins</b> en général.",r:"1 PO + 1 SM + Developers, ≤ 10"},
+ {h:"Auto-gérée et pluridisciplinaire",ill:{type:"vs",a:["🧠","Auto-gérée","qui, quoi, quand, comment"],b:["🧰","Pluridisciplinaire","toutes les compétences"]},p:"L’équipe décide <b>en interne</b> qui fait quoi. <b>Toute l’équipe</b> est redevable de créer un Increment utile et de valeur à chaque Sprint.",r:"Toute l’équipe livre l’Increment"},
+ {h:"Les Developers",ill:{type:"chips",items:["Font le Sprint Backlog","Qualité via la DoD","Adaptent le plan chaque jour","Se tiennent redevables"]},p:"Ils créent le <b>plan du Sprint</b> et garantissent la <b>qualité</b> en respectant la Definition of Done. Le guide ne prévoit <b>aucun titre</b> (testeur, architecte).",r:"Le Sprint Backlog est aux Developers"},
+ {h:"Le Scrum Master, leader au service",ill:{type:"trio",items:[["🛠️","L’équipe"],["👑","Le PO"],["🏢","L’organisation"]]},p:"Il est redevable de l’<b>efficacité</b> de la Scrum Team. Il aide le PO sur le Product Goal et le backlog et facilite la collaboration avec les parties prenantes. Il n’assigne <b>jamais</b> le travail.",r:"Il sert l’équipe, le PO et l’organisation"},
+ {h:"Équipe trop grande ?",ill:{type:"steps",items:[["1 produit","plusieurs équipes Scrum"],["Partagé","même Product Goal"],["Unique","1 Product Backlog, 1 PO"]]},p:"On se réorganise en <b>plusieurs équipes Scrum</b> cohérentes sur le même produit. Elles partagent le <b>même Product Goal, Product Backlog et Product Owner</b>.",r:"1 produit = 1 PB = 1 PO"}]},
+{id:3,t:"Le Product Owner",e:"👑",c:"accent",slides:[
+ {h:"Maximiser la valeur",ill:{type:"stat",e:"💎",n:"Valeur",l:"sa redevabilité première"},p:"Le PO est redevable de <b>maximiser la valeur</b> du produit issu du travail de l’équipe. Il est aussi redevable de la <b>gestion efficace du Product Backlog</b>.",r:"PO = valeur + Product Backlog"},
+ {h:"Gérer le Product Backlog",ill:{type:"steps",items:[["Product Goal","le développer et le communiquer"],["Éléments","les créer et les expliquer"],["Ordre","les ordonner"],["Transparence","visible et compris"]]},p:"Il peut <b>déléguer</b> ce travail à d’autres. Il en reste <b>redevable</b>.",r:"Déléguer oui, redevable toujours"},
+ {h:"Une personne, pas un comité",ill:{type:"vs",a:["✅","1 personne","porte les besoins"],b:["❌","Comité","jamais"]},p:"Une partie prenante qui veut changer le backlog doit <b>convaincre le PO</b>. Toute l’organisation doit <b>respecter ses décisions</b>.",r:"On convainc le PO, on ne le contourne pas"},
+ {h:"Les pouvoirs du PO",ill:{type:"chips",items:["Ordonne le backlog","Seul à annuler un Sprint","Clarifie le périmètre","Peut être Developer"]},p:"Il annule un Sprint seulement si le <b>Sprint Goal devient obsolète</b>. Le Daily Scrum est aux Developers : il y participe s’il travaille sur le Sprint Backlog.",r:"Annulation : PO seul, Sprint Goal obsolète"}]},
+{id:4,t:"Les événements",e:"📅",c:"pur",slides:[
+ {h:"Le Sprint, le conteneur",ill:{type:"stat",e:"⏳",n:"≤ 1 mois",l:"durée fixe, sans pause"},p:"Le Sprint contient les 4 autres événements. Rien ne doit mettre en danger le <b>Sprint Goal</b>, la <b>qualité ne baisse pas</b> et le périmètre se renégocie avec le PO.",r:"Un nouveau Sprint démarre aussitôt"},
+ {h:"Les timeboxes (Sprint d’un mois)",ill:{type:"bars",unit:" h",items:[["Sprint Planning",8],["Sprint Review",4],["Retrospective",3],["Daily Scrum",0.25]]},p:"Ce sont des <b>maximums</b>, plus courts pour un Sprint plus court. Le Daily Scrum dure <b>15 minutes</b> quelle que soit la durée du Sprint.",r:"8 h · 4 h · 3 h · 15 min"},
+ {h:"Sprint Planning : 3 sujets",ill:{type:"steps",items:[["Pourquoi","la valeur, le Sprint Goal"],["Quoi","les éléments sélectionnés"],["Comment","le plan des Developers"]]},p:"Le PO propose comment augmenter la valeur. <b>Toute l’équipe</b> définit le Sprint Goal. Les <b>Developers</b> choisissent les éléments et font le plan.",r:"Pourquoi · Quoi · Comment"},
+ {h:"Le Daily Scrum",ill:{type:"vs",a:["✅","Inspecter","le progrès vers le Sprint Goal"],b:["❌","Rapport","d’avancement"]},p:"Événement des <b>Developers</b>, même heure et même lieu. Ils adaptent le Sprint Backlog et peuvent ajuster leur plan à tout moment.",r:"15 min, pour les Developers"},
+ {h:"Review et Retrospective",ill:{type:"vs",a:["📦","Review","le produit"],b:["🔧","Retro","la façon de travailler"]},p:"La Review est une <b>session de travail</b> avec les parties prenantes, ni une présentation ni une porte de validation. La Retrospective <b>clôt</b> le Sprint.",r:"Review = produit · Retro = amélioration"}]},
+{id:5,t:"Artefacts et engagements",e:"📦",c:"gold",slides:[
+ {h:"3 artefacts, 3 engagements",ill:{type:"steps",items:[["Product Backlog","→ Product Goal"],["Sprint Backlog","→ Sprint Goal"],["Increment","→ Definition of Done"]]},p:"Chaque artefact porte un <b>engagement</b>. Il renforce la transparence et donne un repère pour mesurer le progrès.",r:"PB→PG · SB→SG · Inc→DoD"},
+ {h:"Product Backlog et Product Goal",ill:{type:"stat",e:"🎯",n:"1",l:"Product Goal à la fois"},p:"Liste <b>émergente et ordonnée</b>, seule source du travail. Le Product Goal décrit un <b>état futur</b> du produit. On l’atteint ou on l’abandonne avant le suivant.",r:"Un Product Goal à la fois"},
+ {h:"Le refinement",ill:{type:"chips",items:["Découper","Détailler","Ordonner","Estimer la taille"]},p:"Activité <b>continue</b>, pas un événement. Les <b>Developers</b> qui feront le travail en estiment la taille. Un élément faisable en un Sprint est prêt pour le Sprint Planning.",r:"Taille : Developers, avec l’influence du PO"},
+ {h:"Le Sprint Backlog",ill:{type:"steps",items:[["Sprint Goal","pourquoi"],["Éléments","quoi"],["Plan","comment"]]},p:"Fait <b>par et pour les Developers</b>, mis à jour tout au long du Sprint. Si le travail diffère, ils renégocient le périmètre avec le PO sans toucher au Sprint Goal.",r:"Le Sprint Goal ne bouge pas"},
+ {h:"Increment et Definition of Done",ill:{type:"vs",a:["✅","Done","Increment utilisable"],b:["↩️","Pas Done","retour au backlog"]},p:"Plusieurs Increments possibles par Sprint, livrables <b>avant la fin</b>. Une DoD d’organisation s’impose <b>au minimum</b>. Les équipes d’un même produit partagent la <b>même DoD</b>.",r:"Pas Done = pas présenté, retour au PB"}]},
+{id:6,t:"Valeur et parties prenantes",e:"💎",c:"green",slides:[
+ {h:"Evidence-Based Management",ill:{type:"chips",items:["Current Value","Unrealized Value","Time-to-Market","Ability to Innovate"]},p:"Cadre de scrum.org pour <b>mesurer la valeur</b> par des preuves. La vélocité n’en fait pas partie : elle mesure une production, pas une valeur.",r:"4 domaines de valeur clés"},
+ {h:"Parties prenantes et clients",ill:{type:"vs",a:["🗣️","Review","feedback sur l’Increment"],b:["👑","PO","porte leurs besoins"]},p:"Le PO collabore avec elles en continu. Le meilleur moment d’inspection commune est la <b>Sprint Review</b>. Leurs retours alimentent le <b>Product Backlog</b>.",r:"Feedback → Product Backlog"},
+ {h:"Prévoir sans prédire",ill:{type:"chips",items:["Burn-down","Burn-up","Flux cumulé","Empirisme d’abord"]},p:"Ces pratiques aident à prévoir mais <b>ne remplacent pas l’empirisme</b>. Seul ce qui s’est déjà passé sert à décider de la suite. Aucune n’est obligatoire.",r:"Outils utiles, jamais obligatoires"},
+ {h:"La dette technique",ill:{type:"stat",e:"⚠️",n:"Dette",l:"moins de transparence"},p:"Elle ralentit les livraisons futures et rend l’Increment moins transparent. Le PO la rend <b>visible</b> et en tient compte dans l’ordre du backlog.",r:"Dette = transparence réduite"}]},
+{id:7,t:"Pièges d’examen",e:"🪤",c:"red",slides:[
+ {h:"Demande urgente en plein Sprint",ill:{type:"steps",items:[["Partie prenante","demande à un Developer"],["Developer","renvoie vers le PO"],["PO","décide de l’ordre"]]},p:"Seul le PO ordonne le travail. Les Developers ne prennent pas de travail en direct et le Sprint Goal reste protégé.",r:"Toute demande passe par le PO"},
+ {h:"Le Sprint ne s’allonge jamais",ill:{type:"vs",a:["✅","Durée fixe","fin à l’heure"],b:["❌","+2 jours","jamais"]},p:"À la fin de la timebox, le Sprint se termine. Le travail non Done retourne au <b>Product Backlog</b>. Pas de Sprint 0 ni de Sprint de stabilisation.",r:"Timebox fixe, pas de Sprint spécial"},
+ {h:"Ce que le guide ne dit pas",ill:{type:"chips",items:["Vélocité","User stories","Story points","Chef de projet","Titres de poste"]},p:"Ce sont des pratiques ou des rôles extérieurs à Scrum. Une réponse qui les rend <b>obligatoires</b> est fausse.",r:"Obligatoire + hors guide = faux"},
+ {h:"Réflexes d’examen",ill:{type:"stat",e:"⏱️",n:"45 s",l:"par question (80 en 60 min)"},p:"Lis la fin de la question : <b>Choose two</b>, <b>best</b>, <b>NOT</b>. Élimine les réponses avec un rôle hors Scrum. Seuil : <b>85 %</b>, soit 12 erreurs au plus.",r:"Choose two = deux cases"}]}
+];
+const NUMS=[["≤ 1 mois","Sprint"],["8 h","Sprint Planning"],["15 min","Daily Scrum"],["4 h","Sprint Review"],["3 h","Retrospective"],["≤ 10","personnes"],["3","piliers"],["5","valeurs"],["3","artefacts"],["3","engagements"],["80","questions"],["85 %","pour réussir"]];
+
+const Q=[
+{u:1,t:"mcq",q:"Scrum is founded on which two concepts?",o:["Empiricism and lean thinking","Predictive planning and lean thinking","Empiricism and detailed specifications","Waterfall phases and empiricism"],a:0,e:"Scrum repose sur l’<b>empirisme</b> et le <b>lean thinking</b>."},
+{u:1,t:"multi",q:"What are the three pillars of empiricism? (Choose three)",o:["Transparency","Inspection","Adaptation","Estimation","Prioritization"],a:[0,1,2],e:"<b>Transparence, inspection, adaptation</b>."},
+{u:1,t:"mcq",q:"According to empiricism, knowledge comes from:",o:["Experience and decisions based on what is observed","Expert opinion gathered upfront","A complete requirements document","Management directives"],a:0,e:"La connaissance vient de l’<b>expérience</b> et de ce qui est <b>observé</b>."},
+{u:1,t:"mcq",q:"What does lean thinking bring to Scrum?",o:["Reducing waste and focusing on the essentials","Maximizing resource utilization","More detailed documentation","Longer planning horizons"],a:0,e:"Le lean thinking <b>réduit le gaspillage</b> et va à l’essentiel."},
+{u:1,t:"tf",q:"Scrum is a methodology that prescribes every practice a team must use.",a:false,e:"Scrum est un <b>cadre léger</b>, volontairement incomplet."},
+{u:1,t:"mcq",q:"Which of these is NOT a Scrum value?",o:["Commitment","Courage","Focus","Speed"],a:3,e:"Valeurs : Commitment, Focus, Openness, Respect, Courage. <b>Speed</b> n’en fait pas partie."},
+{u:1,t:"mcq",q:"What is a likely consequence of low transparency?",o:["Decisions that diminish value and increase risk","Faster delivery","More accurate estimates","Fewer Scrum events"],a:0,e:"Sans transparence, les décisions <b>réduisent la valeur</b> et <b>augmentent le risque</b>."},
+{u:1,t:"mcq",q:"An inspection reveals a deviation outside acceptable limits. When should the adjustment be made?",o:["As soon as possible","At the end of the release","Only at the Sprint Retrospective","After management approval"],a:0,e:"On s’adapte <b>au plus vite</b>."},
+{u:1,t:"tf",q:"Inspection without transparency is misleading and wasteful.",a:true,e:"La <b>transparence</b> rend l’inspection possible."},
+{u:1,t:"mcq",q:"Scrum uses an approach that is:",o:["Iterative and incremental","Sequential and predictive","Fixed-scope and fixed-date","Ad hoc"],a:0,e:"Approche <b>itérative et incrémentale</b> pour maîtriser le risque."},
+{u:1,t:"tf",q:"The Scrum framework is purposefully incomplete.",a:true,e:"Il définit le minimum. Les pratiques viennent de l’équipe."},
+{u:1,t:"multi",q:"Which elements are defined by the Scrum Guide? (Choose two)",o:["Scrum events","Scrum artifacts","User stories","Story points"],a:[0,1],e:"Le guide définit redevabilités, <b>événements</b> et <b>artefacts</b>. User stories et story points sont optionnels."},
+{u:2,t:"mcq",q:"A Scrum Team consists of:",o:["One Scrum Master, one Product Owner and Developers","A Product Owner, a Project Manager and Developers","Developers and Testers","A Scrum Master and Developers only"],a:0,e:"<b>1 SM, 1 PO et des Developers</b>."},
+{u:2,t:"mcq",q:"What is the typical size of a Scrum Team?",o:["10 or fewer people","Exactly 7 people","At least 12 people","The Scrum Guide gives no guidance"],a:0,e:"En général <b>10 personnes ou moins</b>."},
+{u:2,t:"tf",q:"A Scrum Team can contain sub-teams, such as a testing team.",a:false,e:"<b>Pas de sous-équipes</b> ni de hiérarchie."},
+{u:2,t:"mcq",q:"Who decides who does what, when and how within the Scrum Team?",o:["The Scrum Team, internally","The Scrum Master","The Product Owner","The line manager"],a:0,e:"L’équipe est <b>auto-gérée</b>."},
+{u:2,t:"mcq",q:"Who is accountable for creating a valuable, useful Increment every Sprint?",o:["The entire Scrum Team","The Developers only","The Product Owner only","The Scrum Master"],a:0,e:"<b>Toute la Scrum Team</b>."},
+{u:2,t:"multi",q:"Developers are always accountable for: (Choose two)",o:["Creating a plan for the Sprint, the Sprint Backlog","Instilling quality by adhering to a Definition of Done","Ordering the Product Backlog","Inviting stakeholders to the Sprint Review"],a:[0,1],e:"Les Developers font le <b>plan</b> et garantissent la <b>qualité via la DoD</b>."},
+{u:2,t:"mcq",q:"The Scrum Master is accountable for:",o:["The Scrum Team’s effectiveness","The individual productivity of each Developer","Assigning tasks","Writing the requirements"],a:0,e:"Le SM est redevable de l’<b>efficacité</b> de l’équipe."},
+{u:2,t:"multi",q:"How does the Scrum Master serve the Product Owner? (Choose two)",o:["Helping find techniques for effective Product Goal definition and Product Backlog management","Facilitating stakeholder collaboration as requested or needed","Deciding the release dates","Ordering the Product Backlog items"],a:[0,1],e:"Le SM aide le PO sur les <b>techniques</b> et la <b>collaboration avec les parties prenantes</b>."},
+{u:2,t:"tf",q:"Cross-functional means the members have all the skills necessary to create value each Sprint.",a:true,e:"Pluridisciplinaire = <b>toutes les compétences</b> nécessaires."},
+{u:2,t:"mcq",q:"What should happen when a Scrum Team becomes too large?",o:["Reorganize into multiple cohesive Scrum Teams sharing the same Product Goal, Product Backlog and Product Owner","Add a second Scrum Master","Split by component, each with its own Product Owner","Add a project manager"],a:0,e:"Plusieurs équipes, <b>même Product Goal, même PB, même PO</b>."},
+{u:2,t:"tf",q:"The Scrum Master assigns work to the Developers.",a:false,e:"Le SM est un <b>leader au service</b>. Il n’assigne pas le travail."},
+{u:2,t:"multi",q:"How does the Scrum Master serve the organization? (Choose two)",o:["Leading, training and coaching the organization in its Scrum adoption","Removing barriers between stakeholders and Scrum Teams","Approving the Product Backlog order","Reporting individual performance to HR"],a:[0,1],e:"Le SM <b>accompagne l’adoption</b> et <b>lève les barrières</b>."},
+{u:3,t:"mcq",q:"The Product Owner is accountable for:",o:["Maximizing the value of the product resulting from the work of the Scrum Team","Making sure Developers meet deadlines","Managing the Sprint Backlog","Facilitating the Daily Scrum"],a:0,e:"Le PO maximise la <b>valeur du produit</b>."},
+{u:3,t:"multi",q:"Product Backlog management includes: (Choose three)",o:["Developing and explicitly communicating the Product Goal","Creating and clearly communicating Product Backlog items","Ordering Product Backlog items","Estimating all items alone","Creating the plan for the Sprint"],a:[0,1,2],e:"Product Goal, éléments, <b>ordre</b> et transparence. L’estimation revient aux Developers."},
+{u:3,t:"tf",q:"The Product Owner may delegate Product Backlog work to others, but remains accountable.",a:true,e:"Déléguer oui, <b>redevable toujours</b>."},
+{u:3,t:"mcq",q:"The Product Owner is:",o:["One person, not a committee","A committee of stakeholders","One per team when several teams share a product","A role that rotates every Sprint"],a:0,e:"<b>Une seule personne</b>."},
+{u:3,t:"mcq",q:"A stakeholder wants to change the priority of a Product Backlog item. What should they do?",o:["Try to convince the Product Owner","Ask the Developers directly","Ask the Scrum Master to change it","Change it themselves"],a:0,e:"On <b>convainc le PO</b>."},
+{u:3,t:"tf",q:"For Product Owners to succeed, the entire organization must respect their decisions.",a:true,e:"Le guide insiste sur le <b>respect des décisions du PO</b>."},
+{u:3,t:"mcq",q:"Who orders the Product Backlog?",o:["The Product Owner","The Developers","The Scrum Master","The stakeholders"],a:0,e:"L’ordre revient au <b>PO</b>."},
+{u:3,t:"mcq",q:"Who has the authority to cancel a Sprint?",o:["The Product Owner","The Scrum Master","The Developers","The stakeholders"],a:0,e:"<b>Seul le PO</b> peut annuler un Sprint."},
+{u:3,t:"mcq",q:"When might a Sprint be cancelled?",o:["When the Sprint Goal becomes obsolete","When the Developers fall behind","When a team member is sick","When a stakeholder asks for a new feature"],a:0,e:"Annulation si le <b>Sprint Goal devient obsolète</b>."},
+{u:3,t:"mcq",q:"What is the Product Owner’s role during the Sprint?",o:["Being available to clarify and negotiate scope with the Developers","Staying away until the Sprint Review","Approving each task","Assigning tasks to Developers"],a:0,e:"Le PO <b>clarifie</b> et <b>renégocie le périmètre</b> avec les Developers."},
+{u:3,t:"tf",q:"The Product Owner must attend the Daily Scrum.",a:false,e:"Le Daily est aux <b>Developers</b>. Le PO y participe s’il travaille sur le Sprint Backlog."},
+{u:3,t:"mcq",q:"Who is responsible for sizing Product Backlog items?",o:["The Developers who will be doing the work","The Product Owner","The Scrum Master","The stakeholders"],a:0,e:"Les <b>Developers</b> estiment. Le PO peut influencer en expliquant les compromis."},
+{u:3,t:"mcq",q:"Three Scrum Teams work on the same product. How many Product Backlogs and Product Owners?",o:["One Product Backlog and one Product Owner","One of each per team","One Product Backlog and three Product Owners","Three Product Backlogs and one Product Owner"],a:0,e:"<b>1 produit = 1 PB = 1 PO</b>."},
+{u:3,t:"tf",q:"The Product Owner can also be a Developer.",a:true,e:"C’est possible : il travaille alors aussi sur le Sprint Backlog."},
+{u:4,t:"mcq",q:"What is the maximum length of a Sprint?",o:["One month","Two weeks","Six weeks","There is no maximum"],a:0,e:"<b>Un mois</b> maximum, durée fixe."},
+{u:4,t:"mcq",q:"For a one-month Sprint, Sprint Planning is timeboxed to a maximum of:",o:["8 hours","4 hours","2 hours","1 day per week of Sprint"],a:0,e:"<b>8 heures</b>."},
+{u:4,t:"mcq",q:"How long is the Daily Scrum?",o:["15 minutes","30 minutes","10 minutes","It depends on team size"],a:0,e:"<b>15 minutes</b>, quelle que soit la durée du Sprint."},
+{u:4,t:"mcq",q:"For a one-month Sprint, the Sprint Review is timeboxed to a maximum of:",o:["4 hours","2 hours","8 hours","1 hour"],a:0,e:"<b>4 heures</b>."},
+{u:4,t:"mcq",q:"For a one-month Sprint, the Sprint Retrospective is timeboxed to a maximum of:",o:["3 hours","1.5 hours","4 hours","2 hours"],a:0,e:"<b>3 heures</b>."},
+{u:4,t:"multi",q:"Which topics are addressed in Sprint Planning? (Choose three)",o:["Why is this Sprint valuable?","What can be Done this Sprint?","How will the chosen work get done?","Who will do each task?","When will the release happen?"],a:[0,1,2],e:"<b>Pourquoi, Quoi, Comment</b>."},
+{u:4,t:"mcq",q:"Who crafts the Sprint Goal?",o:["The whole Scrum Team during Sprint Planning","The Product Owner before Sprint Planning","The Scrum Master","The stakeholders"],a:0,e:"<b>Toute la Scrum Team</b>, au Sprint Planning."},
+{u:4,t:"mcq",q:"What is the purpose of the Daily Scrum?",o:["Inspect progress toward the Sprint Goal and adapt the Sprint Backlog","Give a status report to the Scrum Master","Report progress to the Product Owner","Solve every impediment in detail"],a:0,e:"Inspecter le progrès vers le <b>Sprint Goal</b> et adapter le plan."},
+{u:4,t:"tf",q:"The Daily Scrum is the only time Developers can adjust their plan.",a:false,e:"Ils peuvent adapter le plan <b>à tout moment</b>."},
+{u:4,t:"mcq",q:"What is the purpose of the Sprint Review?",o:["Inspect the outcome of the Sprint and determine future adaptations","Approve the Increment for release","Get management sign-off","Plan the tasks of the next Sprint"],a:0,e:"Inspecter le <b>résultat</b> et décider des <b>adaptations futures</b>."},
+{u:4,t:"tf",q:"The Sprint Review should be limited to a presentation.",a:false,e:"C’est une <b>session de travail</b> avec les parties prenantes."},
+{u:4,t:"mcq",q:"What is the purpose of the Sprint Retrospective?",o:["Plan ways to increase quality and effectiveness","Review the product with stakeholders","Update the release plan","Evaluate individual performance"],a:0,e:"Améliorer la <b>qualité</b> et l’<b>efficacité</b>."},
+{u:4,t:"mcq",q:"Which event concludes the Sprint?",o:["Sprint Retrospective","Sprint Review","Sprint Planning","The release"],a:0,e:"La <b>Retrospective</b> clôt le Sprint."},
+{u:4,t:"tf",q:"A new Sprint starts immediately after the conclusion of the previous Sprint.",a:true,e:"Aucune pause entre deux Sprints."},
+{u:4,t:"multi",q:"What is true during the Sprint? (Choose two)",o:["No changes are made that would endanger the Sprint Goal","Quality does not decrease","Scope can never be clarified","The Product Owner adds work to the Sprint Backlog without the Developers"],a:[0,1],e:"Sprint Goal <b>protégé</b> et <b>qualité maintenue</b>. Le périmètre peut être clarifié avec le PO."},
+{u:4,t:"mcq",q:"Who is required to participate in the Daily Scrum?",o:["The Developers","The entire Scrum Team","The Scrum Master and the Developers","The stakeholders"],a:0,e:"Le Daily est l’événement des <b>Developers</b>."},
+{u:4,t:"mcq",q:"What is a benefit of shorter Sprints?",o:["More learning cycles and less risk of cost and effort","Guaranteed higher velocity","Less need for a Product Owner","No need for a Sprint Review"],a:0,e:"Plus de <b>cycles d’apprentissage</b>, risque limité."},
+{u:4,t:"tf",q:"Sprint Planning can end before its maximum timebox.",a:true,e:"Les timeboxes sont des <b>maximums</b>."},
+{u:5,t:"mcq",q:"What is the commitment for the Product Backlog?",o:["The Product Goal","The Sprint Goal","The Definition of Done","The release plan"],a:0,e:"PB → <b>Product Goal</b>."},
+{u:5,t:"mcq",q:"What is the commitment for the Sprint Backlog?",o:["The Sprint Goal","The Product Goal","The Definition of Done","The velocity"],a:0,e:"SB → <b>Sprint Goal</b>."},
+{u:5,t:"mcq",q:"What is the commitment for the Increment?",o:["The Definition of Done","The Sprint Goal","The Product Goal","The acceptance criteria"],a:0,e:"Increment → <b>Definition of Done</b>."},
+{u:5,t:"mcq",q:"The Product Goal:",o:["Describes a future state of the product","Is the list of tasks for the Sprint","Is the objective of a single Sprint","Is a fixed release date"],a:0,e:"Un <b>état futur</b> du produit."},
+{u:5,t:"tf",q:"The Scrum Team must fulfill or abandon one Product Goal before taking on the next.",a:true,e:"<b>Un Product Goal à la fois</b>."},
+{u:5,t:"mcq",q:"The Sprint Backlog is composed of:",o:["The Sprint Goal, the selected Product Backlog items and an actionable plan","Only the Developers’ tasks","All items planned for the next release","The Product Goal and the Definition of Done"],a:0,e:"<b>Pourquoi + Quoi + Comment</b>."},
+{u:5,t:"mcq",q:"Who owns and updates the Sprint Backlog?",o:["The Developers","The Product Owner","The Scrum Master","The stakeholders"],a:0,e:"Fait <b>par et pour les Developers</b>."},
+{u:5,t:"tf",q:"Multiple Increments may be created within a Sprint.",a:true,e:"Plusieurs Increments possibles par Sprint."},
+{u:5,t:"tf",q:"An Increment may only be released after the Sprint Review.",a:false,e:"Il peut être livré <b>avant la fin du Sprint</b>. La Review n’est jamais une porte."},
+{u:5,t:"mcq",q:"What is the Definition of Done?",o:["A formal description of the state of the Increment when it meets the required quality measures","The acceptance criteria of one item","The list of tasks in the Sprint","The Product Owner’s release checklist"],a:0,e:"Description formelle de la <b>qualité requise</b>."},
+{u:5,t:"mcq",q:"An item does not meet the Definition of Done at the end of the Sprint. What happens?",o:["It returns to the Product Backlog for future consideration","It is shown as partially done at the Sprint Review","The Sprint is extended","It counts as half done"],a:0,e:"Pas Done = <b>retour au Product Backlog</b>."},
+{u:5,t:"mcq",q:"The Definition of Done is part of the organization’s standards. What applies?",o:["All Scrum Teams must follow it as a minimum","Each team may ignore it","The Product Owner can waive it","The Scrum Master rewrites it each Sprint"],a:0,e:"Standard d’organisation = <b>minimum obligatoire</b>."},
+{u:5,t:"mcq",q:"Several Scrum Teams work on the same product. What about the Definition of Done?",o:["They mutually define and comply with the same Definition of Done","Each team keeps its own","The Product Owner decides alone","No Definition of Done is needed"],a:0,e:"<b>Même DoD</b> pour toutes les équipes du produit."},
+{u:5,t:"mcq",q:"Product Backlog refinement is:",o:["An ongoing activity to break down and add detail to items","A formal Scrum event","Done only by the Product Owner","Limited to 10% of the Developers’ time"],a:0,e:"Activité <b>continue</b>, pas un événement."},
+{u:5,t:"tf",q:"The Product Backlog is an emergent, ordered list and the single source of work.",a:true,e:"Liste <b>émergente et ordonnée</b>."},
+{u:5,t:"tf",q:"Items that can be Done within one Sprint are usually deemed ready for selection at Sprint Planning.",a:true,e:"C’est le fruit du refinement."},
+{u:5,t:"mcq",q:"The work turns out different than expected during the Sprint. What do the Developers do?",o:["Collaborate with the Product Owner to negotiate the scope of the Sprint Backlog","Cancel the Sprint","Extend the Sprint","Lower the Definition of Done"],a:0,e:"Renégocier le périmètre avec le PO, <b>sans toucher au Sprint Goal</b>."},
+{u:6,t:"tf",q:"Burn-down charts are mandatory in Scrum.",a:false,e:"Pratiques utiles, <b>jamais obligatoires</b>."},
+{u:6,t:"mcq",q:"What do forecasting practices such as burn-downs and burn-ups NOT replace?",o:["The importance of empiricism","The need for a Product Backlog","The Product Owner","The Sprint Review"],a:0,e:"Elles ne remplacent pas l’<b>empirisme</b>."},
+{u:6,t:"mcq",q:"Which is NOT one of the four Key Value Areas of Evidence-Based Management?",o:["Team Velocity","Current Value","Unrealized Value","Time-to-Market"],a:0,e:"Les 4 : Current Value, Unrealized Value, Time-to-Market, Ability to Innovate."},
+{u:6,t:"mcq",q:"Unrealized Value refers to:",o:["The potential future value if the product met the needs of all potential customers","The value already delivered to users","Revenue lost because of bugs","The cost of the Scrum Team"],a:0,e:"La valeur <b>potentielle future</b>."},
+{u:6,t:"mcq",q:"What is the best event for stakeholders to give feedback on the Increment?",o:["Sprint Review","Daily Scrum","Sprint Retrospective","Sprint Planning only"],a:0,e:"La <b>Sprint Review</b>."},
+{u:6,t:"tf",q:"Velocity is a mandatory metric defined in the Scrum Guide.",a:false,e:"La vélocité n’est <b>pas dans le guide</b>."},
+{u:6,t:"mcq",q:"What is a likely effect of accumulating technical debt?",o:["It reduces transparency and slows future delivery","It increases velocity in the long term","It has no impact on the product","It improves quality"],a:0,e:"Moins de <b>transparence</b>, livraisons plus lentes."},
+{u:6,t:"tf",q:"A product can be a service, a physical product or something more abstract.",a:true,e:"Un produit est un <b>vecteur de valeur</b>."},
+{u:6,t:"mcq",q:"Which is the best indicator of progress for a Product Owner?",o:["Value delivered through working Increments","Hours worked by the team","Percentage of tasks completed","Number of items started"],a:0,e:"La <b>valeur livrée</b> compte plus que l’activité."},
+{u:6,t:"mcq",q:"Customer feedback should primarily influence:",o:["The Product Backlog","The Definition of Done","The Sprint length","The team composition"],a:0,e:"Les retours alimentent le <b>Product Backlog</b>."},
+{u:6,t:"mcq",q:"In Evidence-Based Management, Ability to Innovate measures:",o:["The capability to deliver new capabilities that better meet customer needs","The number of patents","The speed of meetings","The size of the team"],a:0,e:"La capacité à livrer du <b>nouveau</b> utile."},
+{u:6,t:"mcq",q:"In Evidence-Based Management, Time-to-Market measures:",o:["How quickly the organization can deliver new value","The length of Sprint Planning","The time spent on refinement","The age of the product"],a:0,e:"La <b>vitesse</b> à livrer de la valeur."},
+{u:7,t:"mcq",q:"A stakeholder asks a Developer to add urgent work mid-Sprint. What should happen?",o:["The Developer refers the request to the Product Owner","The Developer adds it to the Sprint Backlog","The Scrum Master decides","The Sprint is cancelled"],a:0,e:"Toute demande passe par le <b>PO</b>."},
+{u:7,t:"mcq",q:"The Developers cannot finish all selected items by the end of the Sprint. What happens?",o:["The Sprint ends on time and the remaining items return to the Product Backlog","The Sprint is extended","The Sprint is cancelled","The Definition of Done is relaxed"],a:0,e:"Durée <b>fixe</b>. Le non Done retourne au backlog."},
+{u:7,t:"tf",q:"Scrum includes special Sprints such as Sprint 0 or hardening Sprints.",a:false,e:"Le guide ne prévoit <b>aucun Sprint spécial</b>."},
+{u:7,t:"tf",q:"The Scrum Guide defines job titles such as tester or architect among the Developers.",a:false,e:"Tous sont des <b>Developers</b>."},
+{u:7,t:"mcq",q:"Management wants the Sprint Review to be a formal approval gate. What is the best response?",o:["Explain that the Sprint Review is a working session, not a gate","Accept and add an approval step","Cancel the Sprint Review","Move approval to the Daily Scrum"],a:0,e:"La Review n’est <b>pas une porte de validation</b>."},
+{u:7,t:"mcq",q:"Who should be present at Sprint Planning?",o:["The Scrum Team, who may invite others for advice","Only the Product Owner and the Scrum Master","All stakeholders","Only the Developers"],a:0,e:"La <b>Scrum Team</b>, avec des invités si utile."},
+{u:7,t:"mcq",q:"Who tracks progress toward the Sprint Goal during the Sprint?",o:["The Developers","The Product Owner","The Scrum Master","The project manager"],a:0,e:"Les <b>Developers</b>, notamment au Daily Scrum."},
+{u:7,t:"mcq",q:"Developers skip parts of the Definition of Done to deliver more. What is the main risk?",o:["The Increment is not transparent and undone work accumulates","Velocity drops immediately","The Product Owner loses authority","The Sprint gets longer"],a:0,e:"Sans DoD respectée, l’Increment perd sa <b>transparence</b>."},
+{u:7,t:"mcq",q:"The Product Owner is overloaded and stakeholders cannot reach them. What is the Scrum Master’s best move?",o:["Help the Product Owner with techniques and stakeholder collaboration","Take over the Product Owner role","Let the Developers order the Product Backlog","Create a committee to replace the Product Owner"],a:0,e:"Le SM <b>aide</b> le PO, il ne le remplace pas."},
+{u:7,t:"tf",q:"A Product Owner can be replaced by a committee when the product is large.",a:false,e:"Le PO reste <b>une seule personne</b>, même sur un grand produit."}
+];
+const CLOZE=[
+{u:1,q:"The three pillars are transparency, inspection and ___.",a:"adaptation",x:["estimation","planning"]},
+{u:1,q:"Scrum combines empiricism and ___ thinking.",a:"lean",x:["agile","design"]},
+{u:2,q:"A Scrum Team is typically ___ or fewer people.",a:"10",x:["7","12"]},
+{u:2,q:"The Scrum Master is accountable for the Scrum Team’s ___.",a:"effectiveness",x:["velocity","budget"]},
+{u:3,q:"The Product Owner is accountable for maximizing the ___ of the product.",a:"value",x:["velocity","scope"]},
+{u:3,q:"The Product Owner is one person, not a ___.",a:"committee",x:["manager","team"]},
+{u:4,q:"The Daily Scrum is a ___-minute event.",a:"15",x:["30","10"]},
+{u:4,q:"The Sprint ___ concludes the Sprint.",a:"Retrospective",x:["Review","Planning"]},
+{u:5,q:"The commitment for the Increment is the Definition of ___.",a:"Done",x:["Ready","Value"]},
+{u:5,q:"The commitment for the Product Backlog is the Product ___.",a:"Goal",x:["Vision","Plan"]},
+{u:6,q:"EBM covers Current Value, Unrealized Value, Time-to-Market and Ability to ___.",a:"Innovate",x:["Deliver","Estimate"]},
+{u:7,q:"Work that is not Done goes back to the Product ___.",a:"Backlog",x:["Goal","Owner"]}
+];
+const ORDERS=[
+{id:"o1",t:"Les événements du Sprint",items:["Sprint Planning","Daily Scrum","Sprint Review","Sprint Retrospective"]},
+{id:"o2",t:"Les sujets du Sprint Planning",items:["Pourquoi ce Sprint a de la valeur","Quoi : ce qui peut être Done","Comment : le plan de travail"]},
+{id:"o3",t:"Le cycle de l’empirisme",items:["Rendre le travail transparent","Inspecter les résultats","Adapter au plus vite"]},
+{id:"o4",t:"La vie d’un élément du backlog",items:["Idée ajoutée au Product Backlog","Refinement : découpage et taille","Sélection au Sprint Planning","Réalisation selon la DoD","Increment inspecté en Sprint Review"]},
+{id:"o5",t:"Timeboxes, de la plus longue à la plus courte",items:["Sprint (1 mois)","Sprint Planning (8 h)","Sprint Review (4 h)","Sprint Retrospective (3 h)","Daily Scrum (15 min)"]}
+];
+const MATCHES=[
+{id:"m1",t:"Événement ↔ timebox",pairs:[["Sprint","1 mois"],["Sprint Planning","8 h"],["Sprint Review","4 h"],["Retrospective","3 h"],["Daily Scrum","15 min"]]},
+{id:"m2",t:"Artefact ↔ engagement",pairs:[["Product Backlog","Product Goal"],["Sprint Backlog","Sprint Goal"],["Increment","Definition of Done"]]},
+{id:"m3",t:"Qui est redevable ?",pairs:[["Ordonner le Product Backlog","Product Owner"],["Créer le plan du Sprint","Developers"],["Efficacité de l’équipe","Scrum Master"],["Annuler un Sprint","Product Owner"],["Estimer la taille","Developers"]]},
+{id:"m4",t:"Événement ↔ but",pairs:[["Sprint Planning","Lancer le travail du Sprint"],["Daily Scrum","Progrès vers le Sprint Goal"],["Sprint Review","Inspecter le résultat"],["Retrospective","Améliorer qualité et efficacité"]]},
+{id:"m5",t:"Evidence-Based Management",pairs:[["Current Value","Valeur livrée aujourd’hui"],["Unrealized Value","Valeur potentielle future"],["Time-to-Market","Vitesse de livraison"],["Ability to Innovate","Capacité à livrer du nouveau"]]}
+];
+const CARDS=[
+[1,"3 piliers de l’empirisme ?","Transparence, inspection, adaptation"],[1,"5 valeurs Scrum ?","Commitment, Focus, Openness, Respect, Courage"],[1,"Scrum repose sur… ?","L’empirisme et le lean thinking"],[1,"Inspection sans transparence ?","Trompeuse et source de gaspillage"],
+[2,"Composition de la Scrum Team ?","1 PO, 1 SM, des Developers"],[2,"Taille de la Scrum Team ?","10 personnes ou moins en général"],[2,"Qui livre l’Increment ?","Toute la Scrum Team"],[2,"Redevabilité du Scrum Master ?","L’efficacité de la Scrum Team"],[2,"Redevabilités des Developers ?","Le plan du Sprint et la qualité via la DoD"],
+[3,"Redevabilité du PO ?","Maximiser la valeur du produit"],[3,"Qui ordonne le Product Backlog ?","Le Product Owner"],[3,"Qui peut annuler un Sprint ?","Le PO seul, si le Sprint Goal est obsolète"],[3,"PO : comité possible ?","Non, une seule personne"],[3,"Qui estime la taille des éléments ?","Les Developers qui feront le travail"],[3,"Plusieurs équipes, un produit ?","1 Product Backlog, 1 PO, même Product Goal"],
+[4,"Durée max d’un Sprint ?","1 mois"],[4,"Sprint Planning (Sprint d’1 mois) ?","8 h maximum"],[4,"Daily Scrum ?","15 minutes"],[4,"Sprint Review (Sprint d’1 mois) ?","4 h maximum"],[4,"Retrospective (Sprint d’1 mois) ?","3 h maximum"],[4,"3 sujets du Sprint Planning ?","Pourquoi, Quoi, Comment"],[4,"Qui définit le Sprint Goal ?","Toute la Scrum Team"],[4,"Événement qui clôt le Sprint ?","La Sprint Retrospective"],
+[5,"Engagement du Product Backlog ?","Le Product Goal"],[5,"Engagement du Sprint Backlog ?","Le Sprint Goal"],[5,"Engagement de l’Increment ?","La Definition of Done"],[5,"Qui possède le Sprint Backlog ?","Les Developers"],[5,"Élément non Done en fin de Sprint ?","Retour au Product Backlog"],[5,"Livrer avant la Review ?","Oui, la Review n’est pas une porte"],[5,"Refinement : événement ?","Non, activité continue"],[5,"DoD de l’organisation ?","Minimum obligatoire pour toutes les équipes"],
+[6,"4 domaines de valeur EBM ?","Current Value, Unrealized Value, Time-to-Market, Ability to Innovate"],[6,"La vélocité est-elle dans le guide ?","Non, pratique complémentaire"],[6,"Effet de la dette technique ?","Moins de transparence, livraisons ralenties"],[6,"Où les parties prenantes donnent leur feedback ?","À la Sprint Review"],
+[7,"Demande urgente d’une partie prenante ?","Elle passe par le PO"],[7,"Peut-on prolonger un Sprint ?","Non, durée fixe"],[7,"Sprint 0 ou hardening Sprint ?","N’existent pas dans Scrum"],[7,"Seuil de réussite PSPO I ?","85 % (80 questions, 60 min)"]
+];
+const BLANKS=[
+{u:1,t:"Théorie et valeurs",p:"Écris de mémoire les piliers, les valeurs et ce qu’est l’empirisme.",k:["Transparence","Inspection","Adaptation","Lean thinking : réduire le gaspillage","Commitment et Focus","Openness, Respect et Courage","La connaissance vient de l’expérience et de l’observation"]},
+{u:2,t:"La Scrum Team",p:"Qui compose l’équipe et qui est redevable de quoi ?",k:["1 PO, 1 SM, des Developers","10 personnes ou moins","Auto-gérée","Pluridisciplinaire","Pas de sous-équipes ni de hiérarchie","Developers : plan du Sprint et qualité via la DoD","SM : efficacité de l’équipe, sert équipe, PO et organisation"]},
+{u:3,t:"Le Product Owner",p:"Écris tout ce que fait et décide le Product Owner.",k:["Maximiser la valeur du produit","Développer et communiquer le Product Goal","Créer et expliquer les éléments du backlog","Ordonner le Product Backlog","Peut déléguer mais reste redevable","Une personne, pas un comité","Seul à annuler un Sprint (Sprint Goal obsolète)"]},
+{u:4,t:"Les événements",p:"Liste les 5 événements avec leur but et leur timebox.",k:["Sprint : 1 mois max, durée fixe","Sprint Planning : 8 h, pourquoi, quoi, comment","Daily Scrum : 15 min, Developers, progrès vers le Sprint Goal","Sprint Review : 4 h, session de travail","Retrospective : 3 h, qualité et efficacité","La Retrospective clôt le Sprint","Rien ne menace le Sprint Goal pendant le Sprint"]},
+{u:5,t:"Artefacts et engagements",p:"Les 3 artefacts, leurs engagements et leurs règles.",k:["Product Backlog → Product Goal","Sprint Backlog → Sprint Goal","Increment → Definition of Done","Refinement continu, taille par les Developers","Plusieurs Increments par Sprint possibles","Non Done → retour au Product Backlog","Même DoD pour les équipes d’un produit"]},
+{u:6,t:"Valeur et parties prenantes",p:"Comment le PO mesure la valeur et travaille avec les parties prenantes.",k:["Current Value","Unrealized Value","Time-to-Market","Ability to Innovate","Feedback des parties prenantes à la Sprint Review","Burn-down et burn-up optionnels","La dette technique réduit la transparence"]},
+{u:7,t:"Pièges d’examen",p:"Les réflexes à avoir face aux questions pièges.",k:["Toute demande passe par le PO","Le Sprint n’est jamais prolongé","Pas de Sprint 0 ni de hardening Sprint","Pas de titres parmi les Developers","La Review n’est pas une porte","Le PO n’est jamais un comité","Lire Choose two, best, NOT"]}
+];
+
+/* ================= ENGINE ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rich=s=>esc(s).replace(/&lt;(\/?)b&gt;/g,"<$1b>");
+const COL={blue:["--blue","--blues"],green:["--green","--greens"],accent:["--accent","--accents"],gold:["--gold","--golds"],pur:["--pur","--purs"],red:["--red","--reds"]};
+const col=c=>COL[c]||COL.blue;
+const J=[0,1,3,7,14,30,60];
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const frd=s=>{const p=s.split("-");return p[2]+"/"+p[1]};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const unitOf=id=>UNITS.find(u=>u.id===id);
+let S={xp:0,days:[],xpDay:{},units:{},games:{},cards:{},blank:{},exams:{},notes:{}};
+try{const r=JSON.parse(localStorage.getItem("pspo-full-v1"));if(r)S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem("pspo-full-v1",JSON.stringify(S))}catch(e){}};
+const main=$("#main"),run=$("#run"),nav=$("#nav");
+let ac=null;
+const beep=ok=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);const t=ac.currentTime;o.type="sine";o.frequency.setValueAtTime(ok?660:220,t);if(ok)o.frequency.setValueAtTime(880,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32)}catch(e){}};
+const streak=()=>{let n=0;const d=new Date();if(!S.days.includes(iso(d)))d.setDate(d.getDate()-1);while(S.days.includes(iso(d))){n++;d.setDate(d.getDate()-1)}return n};
+const daysLeft=()=>{const e=new Date(2026,11,16),t=new Date();t.setHours(0,0,0,0);return Math.round((e-t)/864e5)};
+const gain=x=>{S.xp+=x;const t=today();S.xpDay[t]=(S.xpDay[t]||0)+x;if(!S.days.includes(t))S.days.push(t);save();pills()};
+function pills(){const n=daysLeft();$("#pDay").textContent=n>0?"📅 J-"+n:n===0?"📅 Jour J":"🎓";$("#pStreak").textContent="🔥 "+streak();$("#pXp").textContent="⚡ "+S.xp}
+const examLine=()=>{const n=daysLeft();return n>1?"J-"+n+" avant ton PSPO I. On ancre tout le Scrum Guide.":n===1?"Demain c’est le PSPO I. Révision légère et confiance.":n===0?"Jour J ! Tu es prêt.":"PSPO I passé. Garde ces cartes pour le PSPO II."};
+const GOAL=50;
+const dueCards=()=>{const t=today();return CARDS.map((c,i)=>({k:"c"+i,c})).filter(x=>S.cards[x.k]&&S.cards[x.k].due<=t)};
+const newCards=()=>CARDS.map((c,i)=>({k:"c"+i,c})).filter(x=>!S.cards[x.k]);
+
+/* ---------- tabs ---------- */
+let tab="cours";
+nav.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;nav.querySelectorAll("button").forEach(x=>x.setAttribute("aria-current",x===b?"page":"false"));home()});
+function home(){stopAll();run.hidden=true;run.innerHTML="";main.hidden=false;nav.hidden=false;pills();({cours:tCours,jeux:tJeux,cartes:tCartes,blanc:tBlanc})[tab]();window.scrollTo(0,0)}
+function openRun(){main.hidden=true;nav.hidden=true;run.hidden=false;window.scrollTo(0,0)}
+const mascot='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="44" r="32" fill="#46a302"/><circle cx="40" cy="40" r="32" fill="#58cc02"/><path d="M22 30l6-14 6 10 6-12 6 12 6-10 6 14z" fill="#ffc81e" stroke="#e0a100" stroke-width="2"/><circle cx="31" cy="40" r="5" fill="#1f2a37"/><circle cx="49" cy="40" r="5" fill="#1f2a37"/><circle cx="32.5" cy="38.5" r="1.6" fill="#fff"/><circle cx="50.5" cy="38.5" r="1.6" fill="#fff"/><path d="M30 51q10 9 20 0" stroke="#1f2a37" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>';
+function hello(){const x=S.xpDay[today()]||0;return '<div class="hello">'+mascot+'<div style="flex:1;min-width:0"><div class="t">'+esc(examLine())+'</div><div class="goal"><i style="width:'+Math.min(100,x/GOAL*100)+'%"></i></div><div class="muted">'+(x>=GOAL?"Objectif du jour atteint : "+x+" XP 🎉":"Objectif du jour : "+x+" / "+GOAL+" XP")+'</div></div></div>'}
+function tCours(){
+  const done=UNITS.filter(u=>S.units[u.id]).length;
+  let h=hello()+'<div class="memo"><div class="k">Nombres à retenir</div><div class="nums">'+NUMS.map(n=>'<div><b>'+esc(n[0])+'</b><span>'+esc(n[1])+'</span></div>').join("")+'</div></div>';
+  h+='<div class="sec">Ton parcours · '+done+'/'+UNITS.length+' unités</div><div class="path">';
+  UNITS.forEach(u=>{const st=S.units[u.id]||0;const [c]=col(u.c);h+='<button class="node" data-unit="'+u.id+'"><span class="disc" style="background:var('+c+')">'+u.e+'</span><span class="nt">'+u.id+'. '+esc(u.t)+'</span><span class="cr">'+(st?"👑".repeat(st):"<span class=\"muted\">À découvrir</span>")+'</span></button>'});
+  h+='</div><p class="muted" style="text-align:center;margin-top:20px">Chaque unité : fiches illustrées, puis défi automatique. Ta progression reste sur cet appareil.</p>';
+  main.innerHTML=h;
+}
+function tJeux(){
+  const best=k=>S.exams[k]!=null?"Meilleur score : "+S.exams[k]+" %":"Pas encore passé";
+  let h=hello()+'<div class="sec">Examens type Open</div>';
+  h+=row("mini","⏱️","--blues","Mini Open","20 questions · 15 min · "+best("mini"));
+  h+=row("full","🏆","--golds","Examen blanc complet","80 questions · 60 min · seuil 85 % · "+best("full"));
+  h+='<div class="sec">Défis par unité</div>';
+  UNITS.forEach(u=>{const st=S.units[u.id]||0;h+=row("unit-"+u.id,u.e,col(u.c)[1],u.t,st?"★".repeat(st)+"☆".repeat(3-st):"Pas encore joué")});
+  h+='<div class="sec">Remettre dans l’ordre</div>';
+  ORDERS.forEach(o=>{h+=row("order-"+o.id,"🔢","--purs",o.t,S.games[o.id]?"✔ réussi":"À faire")});
+  h+='<div class="sec">Associer</div>';
+  MATCHES.forEach(m=>{const st=S.games[m.id]||0;h+=row("match-"+m.id,"🔗","--greens",m.t,st?"★".repeat(st)+"☆".repeat(3-st):"À faire")});
+  h+='<div class="sec">Textes à trous</div>'+row("cloze","✏️","--accents","Mots exacts du Scrum Guide","10 phrases à compléter");
+  main.innerHTML=h;
+}
+function row(act,ic,bg,ti,st){return '<button class="row" data-go="'+act+'"><span class="ic" style="background:var('+bg+')">'+ic+'</span><span><span class="ti">'+esc(ti)+'</span><br><span class="st">'+esc(st)+'</span></span></button>'}
+function tCartes(){
+  const d=dueCards(),n=newCards();
+  let h=hello()+'<div class="box"><b>Méthode des J</b><div class="muted">Une carte sue revient à J1, J3, J7, J14, J30 puis J60. Une carte ratée revient demain.</div></div>';
+  h+='<button class="btn" data-go="cards-due"'+(d.length?"":" disabled")+'>🧠 À revoir aujourd’hui : '+d.length+'</button>';
+  h+='<button class="btn blue" data-go="cards-new"'+(n.length?"":" disabled")+'>✨ Nouvelles cartes : '+Math.min(n.length,12)+(n.length>12?" (sur "+n.length+")":"")+'</button>';
+  h+='<div class="sec">Par unité</div>';
+  UNITS.forEach(u=>{const cnt=CARDS.filter(c=>c[0]===u.id).length;h+=row("cards-u"+u.id,u.e,col(u.c)[1],u.t,cnt+" cartes")});
+  main.innerHTML=h;
+}
+function tBlanc(){
+  const t=today();
+  let h=hello()+'<div class="box"><b>Feuille blanche</b><div class="muted">Écris tout ce dont tu te souviens, compare à la liste des points clés, puis la date de la prochaine révision se cale toute seule.</div></div><div class="sec">Thèmes</div>';
+  BLANKS.forEach((b,i)=>{const s=S.blank["b"+i];const u=unitOf(b.u);const st=!s?"À faire":s.due<=t?"À revoir aujourd’hui · dernier score "+s.score+" %":"Prochaine révision le "+frd(s.due)+" · "+s.score+" %";h+=row("blank-"+i,u.e,col(u.c)[1],b.t,st)});
+  main.innerHTML=h;
+}
+main.addEventListener("click",e=>{
+  const u=e.target.closest("[data-unit]");if(u){lesson(unitOf(+u.dataset.unit));return}
+  const g=e.target.closest("[data-go]");if(!g||g.disabled)return;const a=g.dataset.go;
+  if(a==="mini")exam("mini",20,15*60);
+  else if(a==="full")exam("full",80,60*60);
+  else if(a.startsWith("unit-"))countdown(()=>unitQuiz(unitOf(+a.slice(5))));
+  else if(a.startsWith("order-"))order(ORDERS.find(o=>o.id===a.slice(6)));
+  else if(a.startsWith("match-"))match(MATCHES.find(m=>m.id===a.slice(6)));
+  else if(a==="cloze")countdown(()=>quiz({title:"Textes à trous",items:shuffle(CLOZE).slice(0,10).map(c=>Object.assign({t:"cloze"},c)),hearts:3,key:null}));
+  else if(a==="cards-due")cards(dueCards());
+  else if(a==="cards-new")cards(newCards().slice(0,12));
+  else if(a.startsWith("cards-u"))cards(CARDS.map((c,i)=>({k:"c"+i,c})).filter(x=>x.c[0]===+a.slice(7)));
+  else if(a.startsWith("blank-"))blank(+a.slice(6));
+});
+
+/* ---------- illustrations ---------- */
+function ill(x,uc){
+  if(!x)return"";const [c,cs]=col(uc);const box=(inner,cls)=>'<div class="ill '+cls+'" style="background:var('+cs+');color:var('+c+')">'+inner+'</div>';
+  if(x.type==="stat")return box('<div class="e">'+x.e+'</div><div class="n">'+esc(x.n)+'</div><div class="l">'+esc(x.l)+'</div>',"stat");
+  if(x.type==="trio")return box(x.items.map(i=>'<div><div class="e">'+i[0]+'</div><div class="l">'+esc(i[1])+'</div></div>').join(""),"trio");
+  if(x.type==="steps")return box(x.items.map((i,n)=>'<div><span class="d" style="background:var('+c+')">'+(n+1)+'</span><span><span class="t">'+esc(i[0])+'</span><br><span class="l">'+esc(i[1])+'</span></span></div>').join(""),"steps");
+  if(x.type==="chips")return box(x.items.map(i=>'<span style="color:var('+c+')">'+esc(i)+'</span>').join(""),"chips");
+  if(x.type==="vs"){const s=o=>'<div><div class="e">'+o[0]+'</div><div class="n">'+esc(o[1])+'</div><div class="l">'+esc(o[2])+'</div></div>';return box(s(x.a)+'<div class="o" style="background:var('+c+')">VS</div>'+s(x.b),"vs")}
+  if(x.type==="bars"){const mx=Math.max(...x.items.map(i=>i[1]));return box(x.items.map(i=>'<div class="r"><div class="lab"><span>'+esc(i[0])+'</span><span style="color:var('+c+')">'+(i[1]<1?Math.round(i[1]*60)+" min":i[1]+x.unit)+'</span></div><div class="tr"><i style="width:'+Math.max(4,i[1]/mx*100)+'%;background:var('+c+')"></i></div></div>').join(""),"bars")}
+  return"";
+}
+
+/* ---------- lesson ---------- */
+let L=null;
+function lesson(u){L={u,i:0};openRun();slide()}
+function slide(){
+  const u=L.u,s=u.slides[L.i],last=L.i===u.slides.length-1;const [c]=col(u.c);
+  run.innerHTML='<div class="hud"><button class="x" data-x aria-label="Quitter">✕</button><div class="bar"><i style="width:'+((L.i+1)/u.slides.length*100)+'%"></i></div></div><div class="kk" style="color:var('+c+')">Unité '+u.id+' · '+esc(u.t)+' · '+(L.i+1)+'/'+u.slides.length+'</div><h2 class="lh">'+esc(s.h)+'</h2>'+ill(s.ill,u.c)+'<p class="lp">'+rich(s.p)+'</p><div class="ret"><div class="t">À retenir</div><div class="m">'+rich(s.r)+'</div></div><button class="btn sticky" data-next>'+(last?"Lancer le défi ⚡":"Suivant")+'</button>';
+  window.scrollTo(0,0);
+}
+function countdown(fn){const el=$("#count");el.classList.add("on");let n=3;$("#cN").textContent=n;const t=setInterval(()=>{n--;if(n>0)$("#cN").textContent=n;else{clearInterval(t);el.classList.remove("on");fn()}},800)}
+function unitQuiz(u){const qs=shuffle(Q.filter(q=>q.u===u.id)).slice(0,8),cl=shuffle(CLOZE.filter(c=>c.u===u.id)).slice(0,2).map(c=>Object.assign({t:"cloze"},c));quiz({title:u.t,items:shuffle(qs.concat(cl)),hearts:3,key:"u"+u.id,unit:u})}
+
+/* ---------- quiz engine ---------- */
+let P=null,tm=null,auto=null,paused=false;
+function stopAll(){clearInterval(tm);clearTimeout(auto);tm=null;auto=null;sheet(false)}
+function norm(x){
+  if(x.t==="cloze")return{k:"cloze",q:x.q,o:shuffle([x.a].concat(x.x)),a:x.a,e:"Réponse : <b>"+x.a+"</b>"};
+  if(x.t==="tf")return{k:"tf",q:x.q,a:x.a,e:x.e};
+  const idx=shuffle(x.o.map((_,i)=>i)),o=idx.map(i=>x.o[i]);
+  if(x.t==="multi")return{k:"multi",q:x.q,o,a:x.a.map(v=>idx.indexOf(v)),e:x.e};
+  return{k:"mcq",q:x.q,o,a:idx.indexOf(x.a),e:x.e};
+}
+const PERQ=45;
+function quiz(cfg){
+  P=Object.assign({},cfg,{queue:cfg.items.map(norm),n:cfg.items.length,done:0,lives:cfg.hearts||0,combo:0,maxc:0,pts:0,good:0,missed:[],retried:new Set(),log:[]});
+  openRun();
+  if(P.exam){P.end=Date.now()+P.total*1000;tm=setInterval(()=>{const r=Math.max(0,Math.round((P.end-Date.now())/1000));const el=$("#clk");if(el)el.textContent="⏱ "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0");if(r<=0){clearInterval(tm);finishExam()}},250)}
+  ask();
+}
+function rightLabel(q){if(q.k==="tf")return q.a?"Vrai (True)":"Faux (False)";if(q.k==="cloze")return q.a;if(q.k==="multi")return q.a.map(i=>q.o[i]).join(" + ");return q.o[q.a]}
+function ask(){
+  if(!P.exam){clearInterval(tm);tm=null}clearTimeout(auto);sheet(false);
+  if(!P.queue.length||(P.hearts&&P.lives<=0)){P.exam?finishExam():finish();return}
+  const q=P.q=P.queue.shift();P.sel=[];
+  let head='<div class="hud"><button class="x" data-x aria-label="Quitter">✕</button><div class="bar"><i style="width:'+Math.min(100,P.done/P.n*100)+'%"></i></div>'+(P.exam?'<span class="clock" id="clk">⏱</span>':P.hearts?'<span class="hearts">'+"❤️".repeat(Math.max(0,P.lives))+"🤍".repeat(P.hearts-Math.max(0,P.lives))+'</span>':"")+'</div>';
+  head+=P.exam?'<div class="muted" style="margin:8px 0">Question '+(P.done+1)+' / '+P.n+'</div>':'<div class="timer"><i id="tb" style="width:100%"></i></div><div class="combo">'+(P.combo>=2?"🔥 Combo x"+P.combo:"")+'</div>';
+  let b="";
+  if(q.k==="tf")b='<div class="qt">Vrai ou faux ? (True / False)</div><div class="qq">'+esc(q.q)+'</div><div class="tf"><button class="opt" data-v="1">✅ True</button><button class="opt" data-v="0">❌ False</button></div>';
+  else if(q.k==="cloze")b='<div class="qt">Complète la phrase</div><div class="qq">'+esc(q.q).replace("___",'<span style="border-bottom:3px solid var(--blue);padding:0 18px">&nbsp;</span>')+'</div>'+q.o.map(o=>'<button class="opt" data-v="'+esc(o)+'">'+esc(o)+'</button>').join("");
+  else if(q.k==="multi")b='<div class="qt">Plusieurs réponses · choisis '+q.a.length+'</div><div class="qq">'+esc(q.q)+'</div>'+q.o.map((o,i)=>'<button class="opt" data-m="'+i+'" aria-pressed="false">'+esc(o)+'</button>').join("")+'<button class="btn" id="mOk" disabled>Valider</button>';
+  else b='<div class="qt">Choisis la bonne réponse</div><div class="qq">'+esc(q.q)+'</div>'+q.o.map((o,i)=>'<button class="opt" data-v="'+i+'">'+esc(o)+'</button>').join("");
+  run.innerHTML=head+b;window.scrollTo(0,0);
+  if(P.exam){const el=$("#clk"),r=Math.max(0,Math.round((P.end-Date.now())/1000));el.textContent="⏱ "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0")}
+  else{let left=PERQ*10;tm=setInterval(()=>{left--;const t=$("#tb");if(t)t.style.width=(left/(PERQ*10)*100)+"%";if(left<=0)answer(null)},100)}
+}
+function isRight(q,v){if(q.k==="tf")return(v==="1")===q.a;if(q.k==="cloze")return v===q.a;if(q.k==="multi"){const s=v.slice().sort().join(),r=q.a.slice().sort().join();return s===r}return +v===q.a}
+function answer(v){
+  const q=P.q,ok=v!=null&&isRight(q,v);
+  if(P.exam){P.log.push({q,ok});P.done++;if(ok)P.good++;ask();return}
+  clearInterval(tm);tm=null;
+  run.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.v!=null&&isRight(q,b.dataset.v))b.classList.add("good");if(b.dataset.m!=null&&q.a.includes(+b.dataset.m))b.classList.add("good")});
+  if(v!=null&&!ok){if(q.k==="multi")run.querySelectorAll("[data-m]").forEach(b=>{if(v.includes(+b.dataset.m)&&!q.a.includes(+b.dataset.m))b.classList.add("bad")});else{const b=[...run.querySelectorAll("[data-v]")].find(x=>x.dataset.v===String(v));if(b)b.classList.add("bad")}}
+  const mb=$("#mOk");if(mb)mb.hidden=true;
+  beep(ok);
+  if(ok){P.combo++;P.maxc=Math.max(P.maxc,P.combo);P.pts+=10+Math.min(P.combo-1,5)*2;if(!P.retried.has(q)){P.good++;P.done++}}
+  else{P.combo=0;if(P.hearts)P.lives--;P.missed.push(q);if(!P.retried.has(q)){P.retried.add(q);P.queue.push(q);P.done++}}
+  sheet(true,ok,ok?["Bravo !","Excellent !","Parfait !","Bien vu !"][Math.floor(Math.random()*4)]:(v==null?"Temps écoulé":"Pas tout à fait"),(ok?"":"Bonne réponse : <b>"+esc(rightLabel(q))+"</b><br>")+rich(q.e||""));
+  paused=false;$("#sPause").textContent="⏸ Pause";auto=setTimeout(ask,ok?2200:5000);
+}
+function sheet(on,ok,h,m){const s=$("#sheet");s.classList.toggle("on",!!on);if(!on)return;s.classList.toggle("ok",ok);s.classList.toggle("ko",!ok);$("#sH").textContent=(ok?"✅ ":"❌ ")+h;$("#sM").innerHTML=m}
+$("#sGo").addEventListener("click",()=>{clearTimeout(auto);ask()});
+$("#sPause").addEventListener("click",()=>{if(!paused){clearTimeout(auto);paused=true;$("#sPause").textContent="▶ Reprendre"}else{paused=false;ask()}});
+function finish(){
+  stopAll();
+  const first=P.good,ratio=first/P.n,st=P.hearts&&P.lives<=0?0:ratio>=.9?3:ratio>=.75?2:ratio>=.5?1:0;
+  const ranks=[[0,"Stakeholder","🌱"],[60,"Developer","🛠️"],[100,"Scrum Master","🧭"],[140,"Product Owner","👑"]],rk=ranks.filter(r=>P.pts>=r[0]).pop();
+  if(P.key&&P.key[0]==="u"){const id=+P.key.slice(1);S.units[id]=Math.max(S.units[id]||0,st||(P.lives>0?1:0))}
+  gain(P.pts);
+  const miss=[...new Set(P.missed)];
+  run.innerHTML='<div class="big"><div style="font-size:60px">'+(P.hearts&&P.lives<=0?"💔":rk[2])+'</div><h2 class="lh" style="margin:6px 0">'+(P.hearts&&P.lives<=0?"Plus de cœurs !":"Rang : "+rk[1])+'</h2><div class="stars">'+"★".repeat(st)+"☆".repeat(3-st)+'</div><div class="sc">'+P.pts+' XP</div></div><div class="tiles"><div><b>'+first+'/'+P.n+'</b><span>du 1er coup</span></div><div><b>x'+P.maxc+'</b><span>meilleur combo</span></div><div><b>'+Math.round(ratio*100)+' %</b><span>réussite</span></div></div>'+
+   (miss.length?'<div class="sec">À retenir (tes erreurs)</div>'+miss.map(q=>'<div class="miss"><div class="q">'+esc(q.q)+'</div><div class="a">'+esc(rightLabel(q))+'</div>'+rich(q.e||"")+'</div>').join(""):'<div class="sec" style="color:var(--green)">Zéro faute du premier coup 👏</div>')+
+   (P.unit?'<button class="btn" data-end="cards">Cartes de l’unité →</button><button class="btn blue" data-end="blank">Feuille blanche →</button>':"")+'<button class="btn ghost" data-end="again">Rejouer</button><button class="btn ghost" data-end="home">Retour</button>';
+  window.scrollTo(0,0);
+}
+function exam(key,n,total){
+  const pool=shuffle(Q).slice(0,Math.min(n,Q.length));
+  countdown(()=>quiz({title:key==="full"?"Examen blanc":"Mini Open",items:pool,exam:true,total,key}));
+}
+function finishExam(){
+  stopAll();
+  P.queue.forEach(q=>P.log.push({q,ok:false}));P.queue=[];
+  const n=P.log.length,good=P.log.filter(x=>x.ok).length,pct=Math.round(good/n*100),pass=pct>=85;
+  S.exams[P.key]=Math.max(S.exams[P.key]||0,pct);gain(good*3);
+  const byU={};P.log.forEach(x=>{const u=Q.find(o=>o.q===x.q.q);const id=u?u.u:0;byU[id]=byU[id]||[0,0];byU[id][1]++;if(x.ok)byU[id][0]++});
+  const weak=Object.entries(byU).filter(([id,v])=>id!="0"&&v[0]/v[1]<.85).map(([id])=>unitOf(+id).t);
+  const wrong=P.log.filter(x=>!x.ok);
+  run.innerHTML='<div class="big"><div style="font-size:60px">'+(pass?"🎓":"📈")+'</div><h2 class="lh">'+esc(P.title)+'</h2><div class="sc">'+pct+' %</div><div class="pass" style="background:var('+(pass?"--oks":"--kos")+');color:var('+(pass?"--green":"--red")+')">'+(pass?"Seuil de 85 % atteint":"Seuil : 85 %")+'</div><div class="muted" style="margin-top:6px">'+good+' / '+n+' bonnes réponses · record '+S.exams[P.key]+' %</div></div>'+
+   (weak.length?'<div class="box"><b>À retravailler :</b> '+weak.map(esc).join(", ")+'</div>':'<div class="box"><b>Toutes les unités au-dessus de 85 %.</b></div>')+
+   (wrong.length?'<div class="sec">Correction de tes erreurs ('+wrong.length+')</div>'+wrong.map(x=>'<div class="miss"><div class="q">'+esc(x.q.q)+'</div><div class="a">'+esc(rightLabel(x.q))+'</div>'+rich(x.q.e||"")+'</div>').join(""):"")+
+   '<button class="btn" data-end="again">Repasser un examen</button><button class="btn ghost" data-end="home">Retour</button>';
+  window.scrollTo(0,0);
+}
+
+/* ---------- order ---------- */
+let O=null;
+function order(g){O={g,pool:shuffle(g.items.map((t,i)=>({t,i}))),ans:[],checked:false};openRun();drawOrder()}
+function drawOrder(){
+  const done=O.checked;
+  run.innerHTML='<div class="hud"><button class="x" data-x aria-label="Quitter">✕</button><div class="bar"><i style="width:'+(O.ans.length/O.g.items.length*100)+'%"></i></div></div><div class="qt" style="margin-top:10px">Remets dans l’ordre</div><div class="qq">'+esc(O.g.t)+'</div><div class="slots">'+(O.ans.length?O.ans.map((x,n)=>'<button class="tile'+(done?(x.i===n?" good":" bad"):"")+'" data-oa="'+n+'"'+(done?" disabled":"")+'>'+(n+1)+'. '+esc(x.t)+'</button>').join(""):'<div class="muted" style="padding:10px">Touche les étapes dans le bon ordre.</div>')+'</div>'+O.pool.map((x,n)=>'<button class="tile" data-op="'+n+'">'+esc(x.t)+'</button>').join("")+
+  (done?(O.ans.every((x,n)=>x.i===n)?'<div class="box" style="background:var(--oks)"><b>Parfait !</b> +20 XP</div>':'<div class="box"><b>Le bon ordre :</b><br>'+O.g.items.map((t,n)=>(n+1)+". "+esc(t)).join("<br>")+'</div>')+'<button class="btn" data-end="again">Rejouer</button><button class="btn ghost" data-end="home">Retour</button>':'<button class="btn" id="oOk"'+(O.pool.length?" disabled":"")+'>Vérifier</button>');
+}
+/* ---------- match ---------- */
+let M=null;
+function match(g){M={g,right:shuffle(g.pairs.map((p,i)=>({t:p[1],i}))),done:new Set(),doneR:new Set(),sel:null,err:0};openRun();drawMatch()}
+function drawMatch(){
+  const g=M.g,fin=M.done.size===g.pairs.length;
+  let h='<div class="hud"><button class="x" data-x aria-label="Quitter">✕</button><div class="bar"><i style="width:'+(M.done.size/g.pairs.length*100)+'%"></i></div></div><div class="qt" style="margin-top:10px">Associe les paires · erreurs : '+M.err+'</div><div class="qq">'+esc(g.t)+'</div><div class="mgrid"><div>'+g.pairs.map((p,i)=>'<button class="tile'+(M.done.has(i)?" good":M.sel===i?" sel":"")+'" data-ml="'+i+'"'+(M.done.has(i)?" disabled":"")+'>'+esc(p[0])+'</button>').join("")+'</div><div>'+M.right.map((r,n)=>'<button class="tile'+(M.doneR.has(n)?" good":"")+'" data-mr="'+n+'"'+(M.doneR.has(n)?" disabled":"")+'>'+esc(r.t)+'</button>').join("")+'</div></div>';
+  if(fin){const st=M.err===0?3:M.err<=2?2:1;h+='<div class="box" style="background:var(--oks)"><b>'+"★".repeat(st)+"☆".repeat(3-st)+' Terminé !</b> '+M.err+' erreur'+(M.err>1?"s":"")+'</div><button class="btn" data-end="again">Rejouer</button><button class="btn ghost" data-end="home">Retour</button>'}
+  run.innerHTML=h;
+}
+/* ---------- cards ---------- */
+let K=null,rv=null;
+function cards(list){K={list,i:0,known:0};openRun();card()}
+function card(){
+  clearTimeout(rv);const it=K.list[K.i];
+  if(!it){gain(K.known*2);run.innerHTML='<div class="empty"><div style="font-size:60px">🧠</div><h2 class="lh">Cartes terminées</h2><p class="lp">'+K.known+' / '+K.list.length+' sues. Les cartes ratées reviennent demain, les autres à J3, J7, J14, J30, J60.</p><button class="btn" data-end="home">Retour</button></div>';return}
+  const s=S.cards[it.k],u=unitOf(it.c[0]);
+  run.innerHTML='<div class="hud"><button class="x" data-x aria-label="Quitter">✕</button><div class="bar"><i style="width:'+(K.i/K.list.length*100)+'%"></i></div></div><div class="muted" style="margin-top:10px">'+u.e+' '+esc(u.t)+' · '+(s?"niveau J"+J[s.s]:"nouvelle carte")+'</div><button class="fc" id="fc"><span class="q">'+esc(it.c[1])+'</span><span class="a" id="fa" hidden>'+esc(it.c[2])+'</span><span class="hint" id="fh">Touche la carte, ou attends 5 secondes</span></button><div class="rate" id="rate" hidden><button class="btn red" data-r="0">À revoir</button><button class="btn" data-r="1">Je savais ✓</button></div>';
+  rv=setTimeout(reveal,5000);
+}
+function reveal(){const a=$("#fa");if(!a)return;a.hidden=false;$("#fh").hidden=true;$("#rate").hidden=false;clearTimeout(rv)}
+/* ---------- blank sheet ---------- */
+let B=null;
+function blank(i){B={i,b:BLANKS[i],step:0};openRun();drawBlank()}
+function drawBlank(){
+  const b=B.b,u=unitOf(b.u),key="b"+B.i;
+  let h='<div class="hud"><button class="x" data-x aria-label="Quitter">✕</button><div class="bar"><i style="width:'+(B.step*50)+'%"></i></div></div><div class="kk" style="color:var('+col(u.c)[0]+')">Feuille blanche · '+esc(b.t)+'</div><h2 class="lh">'+esc(b.p)+'</h2>';
+  if(B.step===0){h+='<label class="muted" for="bt">Écris sans regarder tes notes.</label><textarea id="bt" placeholder="Tout ce dont tu te souviens…">'+esc(S.notes[key]||"")+'</textarea><button class="btn" data-bnext>Comparer aux points clés</button>'}
+  else if(B.step===1){h+='<div class="box"><b>Ton texte</b><div style="white-space:pre-wrap;margin-top:6px">'+esc(S.notes[key]||"(vide)")+'</div></div><div class="sec">Coche ce que tu avais écrit</div>'+b.k.map((k,n)=>'<label class="ck"><input type="checkbox" id="bk'+n+'"><span>'+esc(k)+'</span></label>').join("")+'<button class="btn" data-bdone>Valider</button>'}
+  else{const s=S.blank[key];h+='<div class="big"><div class="sc">'+s.score+' %</div><div class="muted" style="margin-top:6px">'+(s.score>=80?"Très bien ancré.":"On consolide : ce thème revient vite.")+'</div></div><div class="box"><b>Prochaine révision :</b> le '+frd(s.due)+' (J'+J[s.s]+')</div><button class="btn" data-end="home">Retour</button>'}
+  run.innerHTML=h;
+}
+
+/* ---------- run events ---------- */
+run.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("[data-x]")){home();return}
+  if(t.closest("[data-next]")){if(L.i<L.u.slides.length-1){L.i++;slide()}else countdown(()=>unitQuiz(L.u));return}
+  const opt=t.closest(".opt");
+  if(opt&&!opt.disabled&&P){
+    if(opt.dataset.m!=null){const i=+opt.dataset.m,k=P.sel.indexOf(i);if(k>=0)P.sel.splice(k,1);else if(P.sel.length<P.q.a.length)P.sel.push(i);run.querySelectorAll("[data-m]").forEach(b=>{const on=P.sel.includes(+b.dataset.m);b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)});$("#mOk").disabled=P.sel.length!==P.q.a.length;return}
+    if(tm||P.exam)answer(opt.dataset.v);return}
+  if(t.closest("#mOk")&&P){answer(P.sel.slice());return}
+  const oa=t.closest("[data-oa]");if(oa&&!O.checked){O.pool.push(O.ans.splice(+oa.dataset.oa,1)[0]);drawOrder();return}
+  const op=t.closest("[data-op]");if(op&&!O.checked){O.ans.push(O.pool.splice(+op.dataset.op,1)[0]);drawOrder();return}
+  if(t.closest("#oOk")){O.checked=true;const ok=O.ans.every((x,n)=>x.i===n);beep(ok);if(ok){if(!S.games[O.g.id])S.games[O.g.id]=1;gain(20)}drawOrder();return}
+  const ml=t.closest("[data-ml]");if(ml&&!ml.disabled){M.sel=+ml.dataset.ml;drawMatch();return}
+  const mr=t.closest("[data-mr]");if(mr&&!mr.disabled&&M.sel!=null){const r=M.right[+mr.dataset.mr];const ok=r.t===M.g.pairs[M.sel][1];beep(ok);if(ok){M.done.add(M.sel);M.doneR.add(+mr.dataset.mr);M.sel=null;drawMatch();if(M.done.size===M.g.pairs.length){const st=M.err===0?3:M.err<=2?2:1;S.games[M.g.id]=Math.max(S.games[M.g.id]||0,st);gain(st*8);drawMatch()}}else{M.err++;mr.classList.add("bad");setTimeout(drawMatch,500)}return}
+  if(t.closest("#fc")){reveal();return}
+  const r=t.closest("[data-r]");if(r){const it=K.list[K.i],s=S.cards[it.k]||{s:0};if(r.dataset.r==="1"){s.s=Math.min(J.length-1,S.cards[it.k]?s.s+1:2);K.known++}else s.s=1;s.due=plus(J[s.s]);S.cards[it.k]=s;save();beep(r.dataset.r==="1");K.i++;card();return}
+  if(t.closest("[data-bnext]")){S.notes["b"+B.i]=$("#bt").value;save();B.step=1;drawBlank();window.scrollTo(0,0);return}
+  if(t.closest("[data-bdone]")){const n=B.b.k.length,c=B.b.k.filter((_,i)=>$("#bk"+i).checked).length,score=Math.round(c/n*100),key="b"+B.i,old=S.blank[key];const s=score>=80?Math.min(J.length-1,old?old.s+1:2):1;S.blank[key]={score,s,due:plus(J[s])};gain(c*2);B.step=2;drawBlank();window.scrollTo(0,0);return}
+  const en=t.closest("[data-end]");if(en){const a=en.dataset.end;
+    if(a==="home")home();
+    else if(a==="cards"&&P&&P.unit)cards(CARDS.map((c,i)=>({k:"c"+i,c})).filter(x=>x.c[0]===P.unit.id));
+    else if(a==="blank"&&P&&P.unit)blank(BLANKS.findIndex(b=>b.u===P.unit.id));
+    else if(a==="again"){if(O&&!run.querySelector(".big")&&run.querySelector(".slots"))order(O.g);else if(M&&run.querySelector(".mgrid"))match(M.g);else if(P&&P.exam)exam(P.key,P.key==="full"?80:20,P.key==="full"?3600:900);else if(P&&P.unit)countdown(()=>unitQuiz(P.unit));else if(P)countdown(()=>quiz(Object.assign({},P,{items:P.items})));}
+  }
+});
+home();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question Words Show</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17123a;--bg2:#221b52;--bg3:#2e2570;--ink:#fff;--mut:#c9c2f2;--y:#ffd23f;--p:#ff5d8f;--c:#3ddbd9;--ok:#3ccf6e;--ko:#ff4d4d;--red:#ff5d5d;--blue:#4d9dff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+html{font-size:clamp(14px,min(1.3vw,2.35vh),40px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 120%,#3b2a9a 0,var(--bg) 60%);color:var(--ink);font:500 1rem/1.4 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:.8rem;min-height:44px}
+button:focus-visible,button:focus,textarea:focus{outline:.22rem solid var(--y);outline-offset:.18rem;transform:scale(1.04);z-index:2}
+button[disabled]{opacity:.45;cursor:default}
+kbd{font:800 .7em Nunito;background:#0006;border-radius:.35em;padding:.05em .45em;margin-right:.5em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:1rem;padding:.6rem 1.4rem;background:#0f0b2a;flex-wrap:wrap}
+.logo{font:800 1.35rem "Baloo 2";color:var(--y);white-space:nowrap}.logo em{color:var(--p);font-style:normal}
+header nav{display:flex;gap:.4rem;flex-wrap:wrap}
+.tab{background:transparent;padding:.3rem .9rem;font-weight:800;color:var(--mut)}
+.tab.on{background:var(--bg3);color:#fff}
+#hud{margin-left:auto;display:flex;gap:.6rem;flex-wrap:wrap}
+.chip{background:var(--bg3);padding:.25rem .8rem;border-radius:2rem;font-weight:800;white-space:nowrap}
+.chip.r{background:var(--red);color:#2a0710}.chip.b{background:var(--blue);color:#06183a}
+.chip.turn{outline:.18rem solid #fff}
+.tool{background:var(--bg3);padding:.3rem .8rem;font-weight:800}
+</style>
+<header>
+  <b class="logo">Question Words <em>Show</em></b>
+  <nav>
+    <button class="tab on" data-go="home">Jouer</button>
+    <button class="tab" data-go="lesson">Cours</button>
+    <button class="tab" data-go="cards">Cartes</button>
+    <button class="tab" data-go="blank">Feuille blanche</button>
+  </nav>
+  <div id="hud"></div>
+  <button class="tool" id="snd" aria-pressed="true">Son : oui</button>
+  <button class="tool" id="fs">Plein écran</button>
+</header>
+
+<style>
+main{flex:1;position:relative;overflow:hidden}
+.screen{display:none;position:absolute;inset:0;padding:1.2rem 2rem;flex-direction:column;overflow:auto}
+.screen.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(1rem)}}
+.wizzy{width:9rem;flex:none}
+.wizzy .m{transition:d .2s}
+#home{flex-direction:row;gap:2.5rem;align-items:center;justify-content:center}
+.hl{flex:1.1;display:flex;flex-direction:column;gap:1rem;max-width:36rem}
+.hl h1{font-size:3.2rem;color:#fff}.hl h1 span{color:var(--y)}
+.hl p{color:var(--mut);margin:0;font-size:1.1rem}
+.mode{display:flex;gap:.6rem}
+.mode button{flex:1;background:var(--bg3);padding:.7rem;font-weight:800;font-size:1.1rem}
+.mode button.on{background:var(--c);color:#06302f}
+.cta{background:var(--y);color:#2a1f00;font:800 1.5rem "Baloo 2";padding:.9rem 1.2rem;box-shadow:0 .35rem 0 #b38f10}
+.cta2{background:var(--bg3);font-weight:800;padding:.7rem 1rem;box-shadow:0 .3rem 0 #120e30}
+.hint{font-size:.85rem;color:var(--mut)}
+.path{flex:1;display:flex;flex-direction:column;gap:.7rem;max-width:30rem}
+.path h3{font-size:1.3rem;color:var(--y)}
+.node{display:flex;align-items:center;gap:1rem;background:var(--bg2);padding:.6rem 1rem;text-align:left;box-shadow:0 .3rem 0 #0d0a26}
+.node:nth-child(odd){margin-left:2.5rem}
+.node .n{width:2.8rem;height:2.8rem;border-radius:50%;display:grid;place-items:center;font:800 1.4rem "Baloo 2";background:var(--p);flex:none}
+.node b{display:block;font-size:1.1rem}.node small{color:var(--mut)}
+.node .st{margin-left:auto;color:var(--y);font-size:1.2rem;letter-spacing:.1em;white-space:nowrap}
+.node.lock .n{background:#555}
+@media (max-width:760px){#home{flex-direction:column;align-items:stretch}.node:nth-child(odd){margin-left:0}.hl h1{font-size:2.2rem}}
+</style>
+<main>
+<section id="home" class="screen on">
+  <div class="hl">
+    <svg class="wizzy" viewBox="0 0 120 130" aria-hidden="true"><text x="60" y="40" font-size="44" font-weight="900" text-anchor="middle" fill="#ff5d8f" font-family="Baloo 2">?</text><ellipse cx="60" cy="86" rx="42" ry="40" fill="#ffd23f"/><circle cx="45" cy="78" r="11" fill="#fff"/><circle cx="75" cy="78" r="11" fill="#fff"/><circle cx="47" cy="80" r="5" fill="#17123a"/><circle cx="77" cy="80" r="5" fill="#17123a"/><circle cx="34" cy="96" r="6" fill="#ff9fb9"/><circle cx="86" cy="96" r="6" fill="#ff9fb9"/><path class="m" d="M46 100 q14 14 28 0" stroke="#17123a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    <h1>Le grand quiz des <span>mots-questions</span></h1>
+    <p>Who, Whose, What, Which, Where, When, What time : joue sur la télé, seul ou en deux équipes, et trouve aussi le vocabulaire caché.</p>
+    <div class="mode"><button id="mSolo" class="on">Solo</button><button id="mTeam">2 équipes</button></div>
+    <button class="cta" id="playAll">Partie complète (cours + 5 manches)</button>
+    <button class="cta2" id="playNoL">Jouer directement, sans le cours</button>
+    <p class="hint">Télécommande ou clavier : flèches + OK · chiffres 1 à 7 pour répondre · Espace = question suivante · Échap = accueil</p>
+  </div>
+  <div class="path"><h3>Le parcours</h3><div id="nodes"></div></div>
+  <div class="side"><div id="stats" class="stats"></div><div id="quests" class="quests"></div></div>
+</section>
+
+<style>
+#lesson{align-items:center;justify-content:center;gap:1rem}
+.slide{width:100%;max-width:62rem;display:flex;flex-direction:column;gap:1rem;animation:in .35s}
+.slide h2{font-size:2.6rem;color:var(--y)}
+.slide p{margin:0;font-size:1.15rem}
+.keep{background:var(--p);color:#2b0614;font-weight:800;padding:.6rem 1rem;border-radius:.8rem;font-size:1.15rem}
+.grid7{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem}
+.wc{background:var(--bg2);border-top:.4rem solid var(--c);border-radius:.8rem;padding:.6rem .9rem;display:flex;flex-direction:column}
+.wc b{font:800 1.6rem "Baloo 2";color:var(--c)}.wc small{color:var(--mut)}.wc i{color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.box{background:var(--bg2);border-radius:1rem;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.4rem}
+.box h3{font-size:2.2rem}.box .ex{font-size:1.15rem}.box .an{color:var(--ok);font-weight:800}
+.trap{border:.2rem dashed var(--y);border-radius:1rem;padding:.7rem 1rem;font-size:1.1rem}
+.frise{display:flex;flex-direction:column;gap:.5rem}
+.fr-row{display:flex;align-items:center;gap:.7rem}.fr-row b{width:7rem;font:800 1.3rem "Baloo 2"}
+.fr-bar{flex:1;height:2.3rem;border-radius:.6rem;position:relative}
+.fr-ticks{display:flex;margin-left:7.7rem}.fr-ticks span{flex:1;text-align:center;font-weight:800;color:var(--mut)}
+.blocks{display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end}
+.blk{display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.blk span{padding:.4rem .9rem;border-radius:.6rem;font:800 1.6rem "Baloo 2";color:#17123a}
+.blk small{color:var(--mut);font-weight:700}
+.lnav{display:flex;gap:1rem;align-items:center}
+.lnav button{background:var(--bg3);padding:.6rem 1.4rem;font-weight:800;font-size:1.1rem}
+.lnav #lnext{background:var(--y);color:#2a1f00}
+#ldots{display:flex;gap:.4rem}#ldots i{width:.7rem;height:.7rem;border-radius:50%;background:var(--bg3)}#ldots i.on{background:var(--y)}
+.memo{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.5rem}
+.memo div{background:var(--bg2);border-left:.4rem solid var(--c);padding:.5rem .8rem;border-radius:.5rem;font-size:1.1rem}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+<section id="lesson" class="screen">
+  <div id="slide" class="slide"></div>
+  <div class="lnav"><button id="lprev">Précédent</button><span id="ldots"></span><button id="lnext">Suivant</button></div>
+</section>
+
+<style>
+#intro,#count{align-items:center;justify-content:center;text-align:center;gap:.8rem}
+#inN{font:800 1.4rem "Baloo 2";color:var(--p);margin:0}
+#inT{font-size:4.4rem;color:var(--y)}
+#inS{font-size:1.4rem;color:var(--mut);margin:0}
+.cd{font:800 7rem "Baloo 2";color:#fff;animation:pop .9s infinite}
+@keyframes pop{0%{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}}
+</style>
+<section id="intro" class="screen">
+  <p id="inN"></p><h2 id="inT"></h2><p id="inS"></p><div id="cd" class="cd">3</div>
+</section>
+
+<style>
+#q{gap:1rem;padding-bottom:9rem}
+.qtop{display:flex;gap:1rem;align-items:center;font-weight:800;flex-wrap:wrap}
+#qround{color:var(--y);font:800 1.4rem "Baloo 2"}#qprog{color:var(--mut)}
+#qturn{margin-left:auto;padding:.3rem 1rem;border-radius:2rem;font-weight:800}
+.tbar{height:.8rem;background:var(--bg3);border-radius:1rem;overflow:hidden}
+#tfill{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--y));width:100%;transition:width .1s linear}
+#tfill.low{background:var(--ko)}
+#qbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.4rem}
+.sent{font:800 3rem/1.2 "Baloo 2";text-align:center}
+.blank{display:inline-block;min-width:4.5em;border-bottom:.3rem solid var(--y);color:var(--y);padding:0 .3em}
+.blank.ok{color:var(--ok);border-color:var(--ok);animation:pop .5s}.blank.ko{color:var(--ko);border-color:var(--ko)}
+.reply{align-self:center;background:#fff;color:#17123a;font:700 1.6rem Nunito;padding:.6rem 1.4rem;border-radius:1.4rem 1.4rem 1.4rem .3rem}
+.reply span{color:#7a6fbf;font-size:.8em;margin-right:.4em}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+.ch{background:var(--bg2);border-bottom:.35rem solid var(--c);font:800 1.7rem "Baloo 2";padding:.6rem .4rem}
+.ch.good{background:var(--ok);color:#06210f;border-color:#1f8f47}.ch.bad{background:var(--ko);border-color:#a32020;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-.4rem)}75%{transform:translateX(.4rem)}}
+.tf{display:flex;gap:1.5rem;justify-content:center}
+.tf button{font:800 2.4rem "Baloo 2";padding:1rem 3rem;min-width:14rem}
+.tf .v{background:var(--ok);color:#06210f}.tf .f{background:var(--ko)}
+.tf button.dim{opacity:.35}
+.clue{text-align:center;font-size:1.5rem;color:var(--mut)}.clue b{color:var(--p)}
+.slots{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.slot{width:3.6rem;height:4.2rem;border-radius:.6rem;background:var(--bg2);border-bottom:.3rem solid var(--bg3);display:grid;place-items:center;font:800 2.6rem "Baloo 2";color:var(--y)}
+.slot.on{background:#fff;color:#17123a;animation:pop .4s}
+.tiles{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap}
+.tile{width:2.8rem;height:3rem;border-radius:.5rem;background:var(--p);color:#2b0614;display:grid;place-items:center;font:800 1.8rem "Baloo 2";transform:rotate(var(--r))}
+.tile.used{opacity:.2}
+.buzz{align-self:center;background:var(--p);color:#2b0614;font:800 2.2rem "Baloo 2";padding:.8rem 3rem;border-radius:3rem;box-shadow:0 .45rem 0 #a3204d}
+.judge{display:flex;gap:1rem;justify-content:center}
+.judge button{font:800 1.6rem "Baloo 2";padding:.7rem 2rem}
+.sheet{position:fixed;left:50%;top:50%;width:min(72rem,94vw);max-height:90vh;overflow:auto;transform:translate(-50%,-50%) scale(.85);opacity:0;visibility:hidden;transition:transform .25s,opacity .25s;background:#0f0b2a;border:.45rem solid var(--ok);border-radius:2rem;padding:2rem 2.5rem;z-index:7;box-shadow:0 0 0 100vmax #0b0820cc}
+.sheet.on{transform:translate(-50%,-50%);opacity:1;visibility:visible}.sheet.ko{border-color:var(--ko)}
+.sh-in{display:flex;flex-direction:column;gap:1rem;align-items:center;text-align:center}
+.sh-in .wizzy{width:7rem}
+.sh-tx b{font:800 3.6rem "Baloo 2";color:var(--ok)}.sheet.ko .sh-tx b{color:var(--ko)}
+.sh-tx p{margin:.6rem 0 0;font-size:2rem;line-height:1.3}.sh-tx .tr{color:var(--c);font-weight:800;font-size:2.2rem}.sh-tx .tr:empty,.sh-tx .en:empty{display:none}.sh-tx .en{font:800 2.6rem "Baloo 2";color:#fff;background:var(--bg3);border-radius:1rem;padding:.3rem 1.2rem;display:inline-block}
+#shPts{font:800 3rem "Baloo 2";color:var(--y);white-space:nowrap}#shPts:empty{display:none}
+.sh-in button{background:var(--bg3);padding:.7rem 3rem;font:800 2rem "Baloo 2"}
+#shNext{background:var(--y);color:#2a1f00}
+.adv{height:.4rem;background:var(--bg3);border-radius:1rem;margin-top:.6rem;overflow:hidden}#advFill{display:block;height:100%;background:var(--y);width:0}
+@media (max-width:760px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.sent{font-size:1.9rem}.sh-in{flex-wrap:wrap}.slot{width:2.4rem;height:3rem;font-size:1.8rem}}
+</style>
+<section id="q" class="screen">
+  <div class="qtop"><button id="qx" class="qx" aria-label="Quitter la partie">✕</button><div class="pbar"><i id="pfill"></i></div><span id="qhearts" class="hearts"></span></div>
+  <div class="qsub"><span id="qround"></span><span id="qprog"></span><span id="qcombo" class="chip"></span><span id="qturn"></span></div>
+  <div class="tbar"><i id="tfill"></i></div>
+  <div id="qbody"></div>
+  <div id="sheet" class="sheet">
+    <div class="sh-in">
+      <svg class="wizzy" viewBox="0 0 120 130" aria-hidden="true"><text x="60" y="40" font-size="44" font-weight="900" text-anchor="middle" fill="#ff5d8f">?</text><ellipse cx="60" cy="86" rx="42" ry="40" fill="#ffd23f"/><circle cx="45" cy="78" r="11" fill="#fff"/><circle cx="75" cy="78" r="11" fill="#fff"/><circle cx="47" cy="80" r="5" fill="#17123a"/><circle cx="77" cy="80" r="5" fill="#17123a"/><path id="shMouth" d="M46 100 q14 14 28 0" stroke="#17123a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+      <div class="sh-tx"><b id="shT"></b><p id="shP"></p><p id="shEn" class="en"></p><p id="shTr" class="tr"></p></div>
+      <span id="shPts"></span>
+      
+      <button id="shNext">Suivant</button>
+    </div>
+    </div>
+</section>
+
+<style>
+#end{align-items:center;justify-content:center;gap:1rem;text-align:center}
+#end h2{font-size:3.6rem;color:var(--y)}
+.stars{font-size:4rem;color:var(--y);letter-spacing:.2em}.stars i{color:var(--bg3);font-style:normal}
+.kpis{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.kpi{background:var(--bg2);border-radius:1rem;padding:.7rem 1.4rem}.kpi b{display:block;font:800 2.4rem "Baloo 2";color:#fff}.kpi span{color:var(--mut)}
+.teamres{display:flex;gap:1rem;justify-content:center}
+.teamres div{padding:1rem 2.5rem;border-radius:1rem;font:800 2rem "Baloo 2";color:#17123a}
+.missed{max-width:56rem;width:100%;text-align:left;background:var(--bg2);border-radius:1rem;padding:.8rem 1.2rem;max-height:30vh;overflow:auto}
+.missed h3{color:var(--p);font-size:1.4rem}.missed li{margin:.2rem 0}.missed b{color:var(--ok)}
+.row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.conf{position:fixed;top:-2rem;width:.8rem;height:1.2rem;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<section id="end" class="screen"><div id="endBody" style="display:flex;flex-direction:column;gap:1rem;align-items:center;width:100%"></div></section>
+
+<style>
+#cards,#blank{align-items:center;justify-content:center;gap:1rem;text-align:center}
+.card{width:min(40rem,100%);min-height:15rem;background:#fff;color:#17123a;border-radius:1.4rem;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.5rem;gap:.6rem;box-shadow:0 .6rem 0 #0d0a26}
+.card .f{font:800 3rem "Baloo 2"}.card .b{font-size:1.5rem;color:#3b2a9a;font-weight:800}
+.card small{color:#7a6fbf}
+.rate{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center}
+.rate button{padding:.6rem 1.2rem;font-weight:800;font-size:1.1rem;color:#17123a}
+.rate small{display:block;font-weight:700;opacity:.75}
+.sub{color:var(--mut);margin:0;font-size:1.1rem}
+#blank textarea{width:min(52rem,100%);height:35vh;border-radius:1rem;border:0;padding:1rem;font:600 1.15rem Nunito;background:#fff;color:#17123a}
+.check{width:min(52rem,100%);text-align:left;display:flex;flex-direction:column;gap:.4rem}
+.check button{background:var(--bg2);text-align:left;padding:.5rem 1rem;font-weight:700;display:flex;gap:.8rem;align-items:center}
+.check button.on{background:var(--ok);color:#06210f}
+.check button i{font-style:normal;width:1.4rem;height:1.4rem;border-radius:.3rem;border:.15rem solid currentColor;display:grid;place-items:center;flex:none}
+</style>
+<section id="cards" class="screen"><div id="cardsBody" style="display:flex;flex-direction:column;gap:1rem;align-items:center;width:100%"></div></section>
+<section id="blank" class="screen"><div id="blankBody" style="display:flex;flex-direction:column;gap:1rem;align-items:center;width:100%"></div></section>
+<section id="done" class="screen"><div id="doneBody" class="col"></div></section>
+<section id="streak" class="screen"><div id="streakBody" class="col"></div></section>
+<section id="nohearts" class="screen"><div id="nhBody" class="col"></div></section>
+</main>
+<div id="banner"></div>
+<style>
+.ic{width:1.2em;height:1.2em;vertical-align:-.22em;margin-right:.25em}
+.col{display:flex;flex-direction:column;gap:1rem;align-items:center;width:100%}
+#home{flex-wrap:wrap;gap:2rem}
+.hl{max-width:30rem;gap:.8rem}.hl .wizzy{width:5rem}.hl h1{font-size:2.6rem}.hl .hint{font-size:.75rem}.node .st{flex:none}
+.node{padding:.45rem .9rem}.node .st .ic{width:1.5rem;height:1.5rem;margin:0}.st .off .ic,.crowns .off .ic{filter:grayscale(1) brightness(.45)}
+.side{flex:1;max-width:26rem;display:flex;flex-direction:column;gap:1rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.stat{background:var(--bg2);border-radius:1rem;padding:.5rem .8rem;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 .3rem 0 #0d0a26}
+.stat>.ic,.ring{width:2.2rem;height:2.2rem;margin:0}
+.stat b{font:800 1.5rem "Baloo 2"}.stat small{color:var(--mut);font-size:.8rem}
+.league{grid-column:1/-1;border-left:.5rem solid var(--l)}.league .qb{width:100%}
+.quests{background:var(--bg2);border-radius:1rem;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.6rem;text-align:left;box-shadow:0 .3rem 0 #0d0a26}
+.quests h3{color:var(--y);font-size:1.3rem}.quests .quests{padding:0;box-shadow:none}
+.quest{display:flex;gap:.7rem;align-items:center}.quest>.ic{width:2rem;height:2rem;flex:none;margin:0}.quest>div{flex:1}
+.qb{position:relative;height:1.2rem;background:var(--bg3);border-radius:1rem;overflow:hidden;margin-top:.2rem}.qb i{position:absolute;inset:0 auto 0 0;background:var(--y);border-radius:1rem}.qb span{position:relative;font-size:.75rem;font-weight:800;padding-left:.5rem;line-height:1.2rem;display:block}
+.quest.done .qb i{background:var(--ok)}
+.qtop{gap:1rem;flex-wrap:nowrap}
+.qx{background:transparent;font-size:1.6rem;color:var(--mut);padding:0 .6rem}
+.pbar{flex:1;height:1.4rem;background:var(--bg3);border-radius:1rem;overflow:hidden}
+#pfill{display:block;height:100%;width:0;background:var(--ok);border-radius:1rem;transition:width .5s cubic-bezier(.3,1.6,.5,1);box-shadow:inset 0 .3rem 0 #ffffff55}
+.hearts{font:800 1.6rem "Baloo 2";color:#ff4b6e;display:flex;align-items:center;min-width:3rem}
+.hearts.hit{animation:shake .5s}
+.qsub{display:flex;gap:1rem;align-items:center;font-weight:800;flex-wrap:wrap}
+#qcombo.hot{background:#ff9f1c;color:#3a1800;animation:pop .5s}
+#banner{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(0);font:800 3.8rem "Baloo 2";color:#ff9f1c;text-shadow:0 .3rem 0 #7a3a00;pointer-events:none;z-index:8;white-space:nowrap}
+#banner.on{animation:ban 1.5s ease forwards}
+@keyframes ban{15%{transform:translate(-50%,-50%) scale(1.2)}25%,75%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-90%) scale(.9);opacity:0}}
+.xppop{position:fixed;right:8%;bottom:24%;font:800 2.8rem "Baloo 2";color:var(--y);text-shadow:0 .2rem 0 #8a6a00;z-index:8;animation:up 1.4s ease forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-7rem);opacity:0}}
+.toast{position:fixed;top:5rem;left:50%;transform:translateX(-50%);background:#fff;color:#17123a;font-weight:800;padding:.6rem 1.4rem;border-radius:2rem;z-index:9;animation:in .3s;white-space:nowrap}
+#done,#streak,#nohearts{align-items:center;justify-content:center;text-align:center}
+#done h2,#nohearts h2{font-size:3.6rem;color:var(--y)}#nohearts h2{color:#ff4b6e}
+.boxes{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.bx{border:.25rem solid var(--c);border-radius:1rem;overflow:hidden;min-width:10rem;background:var(--bg)}
+.bx small{display:block;background:var(--c);color:#17123a;font-weight:800;padding:.2rem .6rem}
+.bx b{display:flex;align-items:center;justify-content:center;gap:.2rem;font:800 2.3rem "Baloo 2";padding:.4rem 1rem}
+.crowns .ic{width:3.4rem;height:3.4rem;animation:pop .6s}
+.bigflame .ic{width:10rem;height:10rem;margin:0;animation:pop .8s}
+#streak h2{font-size:6rem;color:#ff9f1c}
+.week{display:flex;gap:.7rem}.week div{display:flex;flex-direction:column;align-items:center;gap:.3rem;font-weight:800;color:var(--mut)}.week i{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--bg3);display:grid;place-items:center;font-style:normal;color:#3a1800}.week i.on{background:#ff9f1c}
+.endside{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;align-items:stretch}
+.goal{background:var(--bg2);border-radius:1rem;padding:.8rem 1.2rem;display:flex;gap:.8rem;align-items:center;text-align:left}.goal .ring{width:4rem;height:4rem}.goal b{display:block;font:800 1.6rem "Baloo 2"}.goal small{color:var(--mut)}
+.cta .ic{width:1.1em}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const W=["Who","Whose","What","Which","Where","When","What time"];
+const WC={Who:"#ff5d8f",Whose:"#b57bff",What:"#3ddbd9",Which:"#4d9dff",Where:"#3ccf6e",When:"#ffd23f","What time":"#ff9f43"};
+const INFO={
+ Who:{fr:"Qui ?",asks:"une personne",ex:"My friend Tom."},
+ Whose:{fr:"À qui ?",asks:"le propriétaire",ex:"It's Sarah's."},
+ What:{fr:"Que / Quoi / Quel ?",asks:"une chose, une action (choix ouvert)",ex:"Pizza!"},
+ Which:{fr:"Lequel / Quel ?",asks:"un choix limité",ex:"The blue one."},
+ Where:{fr:"Où ?",asks:"un lieu",ex:"In Spain."},
+ When:{fr:"Quand ?",asks:"un moment (jour, mois, année)",ex:"In July."},
+ "What time":{fr:"À quelle heure ?",asks:"une heure précise",ex:"At 7:30."}
+};
+
+/* ---------- Exercice du prof ---------- */
+const P1=[
+ {q:"___ is your best friend at school?",tr:"Qui est ton meilleur ami à l'école ?",a:["Who"],why:"On attend une personne : Who."},
+ {q:"___ do you usually have breakfast?",tr:"Quand prends-tu habituellement ton petit-déjeuner ?",a:["When","What time"],why:"Un moment (When) ou une heure (What time) : les deux marchent."},
+ {q:"___ is your birthday?",tr:"Quand est ton anniversaire ?",a:["When"],why:"Une date : When. Réponse : « On 12th May. »"},
+ {q:"___ colour do you prefer, blue or green?",tr:"Quelle couleur préfères-tu, bleu ou vert ?",a:["Which"],why:"Choix limité (blue OR green) : Which."},
+ {q:"___ are you going on holiday this summer?",tr:"Où vas-tu en vacances cet été ?",a:["Where"],why:"Une destination, un lieu : Where."},
+ {q:"___ is your favourite food?",tr:"Quel est ton plat préféré ?",a:["What"],why:"Choix ouvert, n'importe quel plat : What."},
+ {q:"___ bag is this? Is it Sarah's?",tr:"À qui est ce sac ? Est-ce celui de Sarah ?",a:["Whose"],why:"On cherche le propriétaire (Sarah's) : Whose + nom."},
+ {q:"___ do you get up in the morning?",tr:"À quelle heure te lèves-tu le matin ?",a:["What time","When"],why:"On attend une heure : What time (When accepté)."},
+ {q:"___ do you usually do at weekends?",tr:"Que fais-tu habituellement le week-end ?",a:["What"],why:"Une activité (do) : What."},
+ {q:"___ is your English teacher?",tr:"Qui est ton professeur d'anglais ?",a:["Who"],why:"Une personne : Who."}
+];
+const P3=[
+ {q:"___ had you spoken to before you decided to change jobs?",tr:"À qui avais-tu parlé avant de décider de changer de travail ?",a:["Who"],why:"Une personne : Who (Whom en anglais très soutenu)."},
+ {q:"___ of these two restaurants would you recommend for a special occasion?",tr:"Lequel de ces deux restaurants recommanderais-tu pour une occasion spéciale ?",a:["Which"],why:"« of these two » = choix limité : Which."},
+ {q:"___ car was damaged in the accident last night?",tr:"La voiture de qui a été endommagée dans l'accident hier soir ?",a:["Whose"],why:"À qui est la voiture ? Whose + nom, ici sujet : pas de did."},
+ {q:"___ did you go after leaving the airport?",tr:"Où es-tu allé après avoir quitté l'aéroport ?",a:["Where"],why:"Un lieu : Where."},
+ {q:"___ did you realise that you had forgotten your passport?",tr:"Quand t'es-tu rendu compte que tu avais oublié ton passeport ?",a:["When"],why:"Le moment où tu t'en es rendu compte : When."},
+ {q:"___ is responsible for organising the company meeting?",tr:"Qui est chargé d'organiser la réunion de l'entreprise ?",a:["Who"],why:"Une personne, sujet du verbe : Who, sans auxiliaire."},
+ {q:"___ did the train finally leave the station after the delay?",tr:"À quelle heure le train a-t-il finalement quitté la gare après le retard ?",a:["What time","When"],why:"Heure de départ : What time (When accepté)."},
+ {q:"___ subject did you find the most difficult at school?",tr:"Quelle matière as-tu trouvée la plus difficile à l'école ?",a:["Which","What"],why:"Parmi les matières connues : Which (What accepté)."}
+];
+const P2=[
+ {q:"___ is the party?",tr:"Quand a lieu la fête ? — Samedi prochain.",r:"Next Saturday.",a:["When"],why:"« Next Saturday » = un moment : When."},
+ {q:"___ does the film start?",tr:"À quelle heure commence le film ? — À huit heures et demie.",r:"At half past eight.",a:["What time"],why:"« At half past eight » = heure précise : What time."},
+ {q:"___ phone is this?",tr:"À qui est ce téléphone ? — C'est celui de Tom.",r:"It's Tom's.",a:["Whose"],why:"« Tom's » = le propriétaire : Whose."},
+ {q:"___ do you live?",tr:"Où habites-tu ? — À Lyon, près de la gare.",r:"In Lyon, near the station.",a:["Where"],why:"Un lieu : Where."},
+ {q:"___ is that girl?",tr:"Qui est cette fille ? — C'est ma cousine Léa.",r:"She's my cousin Léa.",a:["Who"],why:"Une personne : Who."},
+ {q:"___ do you want for dinner?",tr:"Que veux-tu pour le dîner ? — Des pâtes, s'il te plaît !",r:"Pasta, please!",a:["What"],why:"Choix ouvert : What."},
+ {q:"___ T-shirt do you want, the red one or the black one?",tr:"Quel T-shirt veux-tu, le rouge ou le noir ? — Le rouge.",r:"The red one.",a:["Which"],why:"Deux options : Which."},
+ {q:"___ did you start learning English?",tr:"Quand as-tu commencé à apprendre l'anglais ? — En 2019.",r:"In 2019.",a:["When"],why:"Une année : When."}
+];
+const TF=[
+ {q:"« Whose » et « Who's » veulent dire la même chose.",a:false,why:"Who's = Who is. Whose = à qui. Même son, sens différent !"},
+ {q:"On utilise Which quand on choisit parmi des options connues.",a:true,why:"Which = choix limité : blue or green, of these two…"},
+ {q:"What time demande une heure précise.",a:true,why:"Réponse attendue : « At 7 o'clock »."},
+ {q:"« ___ of these two restaurants…? » : on peut mettre What.",a:false,why:"« of these two » impose Which."},
+ {q:"Where demande un moment.",a:false,why:"Where = un lieu. Le moment, c'est When."},
+ {q:"« Whose bag is this? » demande à qui est le sac.",a:true,why:"Whose + nom = à qui appartient… ?"},
+ {q:"« Who is responsible…? » : il faut ajouter does après Who.",a:false,why:"Who est sujet : pas d'auxiliaire do/does."},
+ {q:"À « When is your birthday? », on peut répondre « On 12th May ».",a:true,why:"When = un moment, une date."}
+];
+const VOC=[
+ {w:"BREAKFAST",fr:"petit-déjeuner",s:"When do you usually have ___?",tr:"Quand prends-tu habituellement ton petit-déjeuner ?",m:"reveal"},
+ {w:"HOLIDAY",fr:"vacances",s:"Where are you going on ___ this summer?",tr:"Où vas-tu en vacances cet été ?",m:"anagram"},
+ {w:"BIRTHDAY",fr:"anniversaire",s:"When is your ___?",tr:"Quand est ton anniversaire ?",m:"reveal"},
+ {w:"PASSPORT",fr:"passeport",s:"You had forgotten your ___.",tr:"Tu avais oublié ton passeport.",m:"anagram"},
+ {w:"AIRPORT",fr:"aéroport",s:"Where did you go after leaving the ___?",tr:"Où es-tu allé après avoir quitté l'aéroport ?",m:"reveal"},
+ {w:"DELAY",fr:"retard",s:"The train left the station after the ___.",tr:"Le train a quitté la gare après le retard.",m:"anagram"},
+ {w:"MEETING",fr:"réunion",s:"Who is organising the company ___?",tr:"Qui organise la réunion de l'entreprise ?",m:"reveal"},
+ {w:"SUBJECT",fr:"matière (à l'école)",s:"Which ___ did you find the most difficult?",tr:"Quelle matière as-tu trouvée la plus difficile ?",m:"anagram"}
+];
+const VOCX=[...VOC,{w:"WEEKEND",fr:"week-end"},{w:"TEACHER",fr:"professeur"},{w:"COLOUR",fr:"couleur (orthographe UK)"},{w:"FRIEND",fr:"ami(e)"}];
+
+const R=[
+ {id:"r1",name:"Échauffement",sub:"Complète la question avec le bon mot",type:"pick",time:30,mult:1,items:P1,keep:true},
+ {id:"r2",name:"Réponse → Question",sub:"Lis la réponse, trouve le mot-question",type:"pick",time:30,mult:1,items:P2},
+ {id:"r3",name:"Vrai ou Faux",sub:"Vite, réfléchis aux différences !",type:"tf",time:20,mult:1,items:TF},
+ {id:"r4",name:"Mot mystère",sub:"Trouve le vocabulaire caché, à voix haute",type:"word",time:40,mult:1,items:VOC,keep:true},
+ {id:"r5",name:"Boss final",sub:"Niveau expert · points doublés · 25 secondes",type:"pick",time:25,mult:2,items:P3,keep:true}
+];
+
+/* ---------- Cours ---------- */
+const chips=w=>`<span style="color:${WC[w]}">${w}</span>`;
+const L=[
+ `<h2>7 mots pour poser une question</h2>
+  <div class="grid7">${W.map(w=>`<div class="wc" style="--c:${WC[w]}"><b>${w}</b><span>${INFO[w].fr}</span><small>→ ${INFO[w].asks}</small><i>« ${INFO[w].ex} »</i></div>`).join("")}</div>
+  <div class="keep">À retenir : regarde la réponse attendue, elle te donne le mot-question.</div>`,
+ `<h2>Who ou Whose ?</h2>
+  <div class="two"><div class="box"><h3>${chips("Who")}</h3><p>= <b>qui ?</b> → une personne</p><p class="ex">Who is your English teacher?</p><p class="an">→ Mr Brown.</p></div>
+  <div class="box"><h3>${chips("Whose")}</h3><p>= <b>à qui ?</b> → le propriétaire</p><p class="ex">Whose bag is this?</p><p class="an">→ It's Sarah's.</p></div></div>
+  <div class="trap">Piège : <b>Who's</b> (= Who is) se prononce comme <b>Whose</b>. À l'écrit, ne les confonds pas !</div>
+  <div class="keep">À retenir : Whose + nom = à qui ? (Whose bag, Whose car)</div>`,
+ `<h2>What ou Which ?</h2>
+  <div class="two"><div class="box"><h3>${chips("What")}</h3><p><b>Choix ouvert</b> : toutes les réponses sont possibles</p><p class="ex">What is your favourite food?</p><p class="an">→ Sushi! Pizza! Couscous!</p></div>
+  <div class="box"><h3>${chips("Which")}</h3><p><b>Choix limité</b> : les options sont connues</p><p class="ex">Which colour do you prefer, blue or green?</p><p class="an">→ Green.</p></div></div>
+  <div class="keep">À retenir : « or » dans la question ou « of these » → Which.</div>`,
+ `<h2>When ou What time ?</h2>
+  <div class="frise">
+   <div class="fr-row"><b style="color:${WC.When}">When</b><div class="fr-bar" style="background:${WC.When}"></div></div>
+   <div class="fr-row"><b style="color:${WC["What time"]}">What time</b><div class="fr-bar" style="background:linear-gradient(90deg,transparent 80%,${WC["What time"]} 80%)"></div></div>
+   <div class="fr-ticks"><span>2027</span><span>summer</span><span>May</span><span>Monday</span><span>7:30</span></div>
+  </div>
+  <div class="two"><div class="box"><p class="ex">When is your birthday?</p><p class="an">→ On 12th May.</p></div><div class="box"><p class="ex">What time do you get up?</p><p class="an">→ At 7 o'clock.</p></div></div>
+  <div class="keep">À retenir : heure précise → What time. Tout autre moment → When.</div>`,
+ `<h2>Where : le lieu</h2>
+  <div class="two"><div class="box"><h3>${chips("Where")}</h3><p class="ex">Where are you going on holiday?</p><p class="an">→ To Italy.</p></div>
+  <div class="box"><p class="ex">Where did you go after leaving the airport?</p><p class="an">→ To the hotel.</p></div></div>
+  <div class="keep">À retenir : réponse avec in / at / to + lieu → Where.</div>`,
+ `<h2>L'ordre des mots</h2>
+  <div class="blocks">${[["Where","Mot-question",WC.Where],["did","Auxiliaire","#fff"],["you","Sujet","#ff9fb9"],["go","Verbe","#9fe7ff"],["?","",""]].map(([t,l,c])=>c?`<div class="blk"><span style="background:${c}">${t}</span><small>${l}</small></div>`:`<div class="blk"><span style="color:#fff">?</span><small>&nbsp;</small></div>`).join("")}</div>
+  <p>Exception : quand <b>Who</b>, <b>What</b> ou <b>Whose + nom</b> est le <b>sujet</b>, pas de do / did :</p>
+  <div class="blocks">${[["Who","Sujet",WC.Who],["is responsible","Verbe","#9fe7ff"],["?","",""]].map(([t,l,c])=>c?`<div class="blk"><span style="background:${c}">${t}</span><small>${l}</small></div>`:`<div class="blk"><span style="color:#fff">?</span><small>&nbsp;</small></div>`).join("")}<div class="blk"><span style="background:${WC.Whose}">Whose car</span><small>Sujet</small></div><div class="blk"><span style="background:#9fe7ff">was damaged</span><small>Verbe</small></div></div>
+  <div class="keep">À retenir : mot-question + auxiliaire + sujet + verbe, sauf si le mot-question est sujet.</div>`,
+ `<h2>Mémo express</h2>
+  <div class="memo">${W.map(w=>`<div style="border-color:${WC[w]}"><b style="color:${WC[w]}">${w}</b> = ${INFO[w].fr} → ${INFO[w].asks}</div>`).join("")}</div>
+  <div class="keep">Prêt ? Le quiz démarre tout seul après ce mémo.</div>`
+];
+
+/* ---------- Stockage ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Son (style appli de langues) ---------- */
+let AC=null,sound=true;
+function ctx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,type="sine",at=0,vol=.18,f2){if(!sound)return;try{const A=ctx(),t=A.currentTime+at,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(A.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const SFX={
+ tap(){tone(900,.04,"sine",0,.04)},
+ ok(){tone(784,.12,"triangle",0,.2);tone(1175,.3,"triangle",.09,.2);tone(2350,.22,"sine",.09,.04)},
+ ko(){tone(330,.16,"square",0,.07);tone(247,.32,"square",.12,.07)},
+ heart(){tone(170,.4,"sine",0,.3,70)},
+ combo(n){[0,4,7,12].forEach((s,i)=>tone(523*Math.pow(2,(s+Math.min(n,12))/12),.14,"triangle",.25+i*.07,.13))},
+ tick(){tone(1200,.05,"square",0,.05)},
+ cd(){tone(520,.15,"square",0,.08)},
+ go(){tone(880,.35,"square",0,.09);tone(1320,.35,"triangle",0,.08)},
+ buzz(){tone(440,.45,"square",0,.12);tone(554,.45,"square",0,.07)},
+ pop(){tone(1500,.06,"sine",0,.08)},
+ xp(){tone(1700+Math.random()*400,.04,"sine",0,.05)},
+ win(){[523,659,784,1046].forEach((f,i)=>tone(f,.3,"triangle",i*.12,.18));[1046,1318,1568].forEach(f=>tone(f,.7,"triangle",.5,.1))},
+ streak(){tone(200,.6,"sawtooth",0,.05,1200);tone(400,.6,"triangle",0,.08,2400);[1046,1318,1568,2093].forEach((f,i)=>tone(f,.25,"triangle",.6+i*.08,.12))},
+ gem(){[1568,2093,2637].forEach((f,i)=>tone(f,.2,"sine",i*.07,.12))},
+ sad(){[392,370,349,330].forEach((f,i)=>tone(f,.3,"triangle",i*.22,.12))}
+};
+document.addEventListener("click",e=>{if(e.target.closest("button"))SFX.tap()},true);
+
+/* ---------- Icônes ---------- */
+const IC={
+ flame:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#ff9f1c"/><path d="M12 13c1 1 2 2 2 4a2 2 0 0 1-4 0c0-1 1-2 2-4z" fill="#ffd23f"/></svg>',
+ heart:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z" fill="#ff4b6e"/></svg>',
+ gem:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#3ddbd9"/><path d="M2 9h20M12 21 8 9l4-6 4 6z" fill="none" stroke="#178a88" stroke-width="1.2"/></svg>',
+ bolt:'<svg class="ic" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#ffd23f"/></svg>',
+ target:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ff5d8f"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="3" fill="#ff5d8f"/></svg>',
+ clock:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4d9dff"/><path d="M12 6v6l4 2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
+ crown:'<svg class="ic" viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z" fill="#ffd23f"/><path d="M5 19h14" stroke="#c99a00" stroke-width="2"/></svg>'
+};
+const MASCOT=(sad)=>`<svg class="wizzy" viewBox="0 0 120 130" aria-hidden="true"><text x="60" y="40" font-size="44" font-weight="900" text-anchor="middle" fill="#ff5d8f">?</text><ellipse cx="60" cy="86" rx="42" ry="40" fill="#ffd23f"/><circle cx="45" cy="78" r="11" fill="#fff"/><circle cx="75" cy="78" r="11" fill="#fff"/><circle cx="47" cy="80" r="5" fill="#17123a"/><circle cx="77" cy="80" r="5" fill="#17123a"/><circle cx="34" cy="96" r="6" fill="#ff9fb9"/><circle cx="86" cy="96" r="6" fill="#ff9fb9"/><path d="${sad?"M46 108 q14 -12 28 0":"M46 100 q14 14 28 0"}" stroke="#17123a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+
+/* ---------- Progression : XP, série, quêtes, ligues ---------- */
+const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const GOAL=50;
+function day(){const d=store.get("qw_day",null);return d&&d.d===today()?d:{d:today(),xp:0,best:0,rounds:0,claimed:[]}}
+const QUESTS=[{id:"xp",t:"Gagne 50 XP",n:50,v:d=>d.xp,ic:"bolt"},{id:"combo",t:"Réussis 5 réponses d'affilée",n:5,v:d=>d.best,ic:"flame"},{id:"rounds",t:"Termine 3 manches",n:3,v:d=>d.rounds,ic:"target"}];
+function addDay(f){const d=day();f(d);store.set("qw_day",d);checkQuests()}
+function checkQuests(){const d=day();let got=0;QUESTS.forEach(q=>{if(q.v(d)>=q.n&&!d.claimed.includes(q.id)){d.claimed.push(q.id);got+=10}});
+ if(got){store.set("qw_day",d);store.set("qw_gems",store.get("qw_gems",0)+got);toast(`${IC.gem}Quête réussie ! +${got} gemmes`);SFX.gem()}}
+function questsHTML(){const d=day();return `<h3>Quêtes du jour</h3>`+QUESTS.map(q=>{const v=Math.min(q.v(d),q.n);return `<div class="quest ${v>=q.n?"done":""}">${IC[q.ic]}<div><b>${q.t}</b><div class="qb"><i style="width:${v/q.n*100}%"></i><span>${v} / ${q.n}</span></div></div>${v>=q.n?IC.gem:""}</div>`}).join("")}
+const LEAGUES=[["Bronze",0,"#cd7f32"],["Argent",200,"#c0c7d6"],["Or",600,"#ffd23f"],["Saphir",1500,"#4d9dff"],["Diamant",3000,"#3ddbd9"]];
+const league=xp=>LEAGUES.reduce((a,l,k)=>xp>=l[1]?k:a,0);
+function streakInfo(){const s=store.get("qw_streak",{last:-9,n:0,days:[]});return s.last<today()-1?{...s,n:0}:s}
+function bumpStreak(){const s=streakInfo();if(s.last===today())return false;store.set("qw_streak",{last:today(),n:s.n+1,days:[...(s.days||[]),today()].slice(-14)});return true}
+function ring(v,n){const p=Math.min(1,v/n),r=16,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="${r}" fill="none" stroke="#2e2570" stroke-width="6"/><circle cx="20" cy="20" r="${r}" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 20 20)"/></svg>`}
+function toast(h){const t=document.createElement("div");t.className="toast";t.innerHTML=h;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+function banner(h){const b=$("#banner");b.innerHTML=h;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
+function xpPop(n){const p=document.createElement("div");p.className="xppop";p.textContent=`+${n} XP`;document.body.appendChild(p);setTimeout(()=>p.remove(),1400)}
+const mmss=ms=>{const s=Math.round(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+
+/* ---------- État ---------- */
+const S={mode:"solo",teams:[{n:"Rouge",s:0,c:0,cls:"r",col:"var(--red)"},{n:"Bleue",s:0,c:0,cls:"b",col:"var(--blue)"}],xp:0,combo:0,turn:0,plan:[],ri:0,queue:[],qi:0,missed:[],rc:0,rt:0,tc:0,tt:0,hearts:5,answered:true,paused:false};
+let tm=[];const later=(f,ms)=>tm.push(setTimeout(f,ms)),every=(f,ms)=>{const id=setInterval(f,ms);tm.push(id);return id},clearAll=()=>{tm.forEach(t=>{clearTimeout(t);clearInterval(t)});tm=[]};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+
+function show(id){$$(".screen").forEach(s=>s.classList.toggle("on",s.id===id));$$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.go===id||(!["lesson","cards","blank"].includes(id)&&t.dataset.go==="home")));}
+function focusFirst(sel){later(()=>{const e=$(sel);if(e)e.focus()},60)}
+function hud(){const st=streakInfo(),d=day();
+ if(S.mode==="solo")$("#hud").innerHTML=`<span class="chip">${IC.flame}${st.n}</span><span class="chip">${IC.gem}${store.get("qw_gems",0)}</span><span class="chip">${IC.bolt}${d.xp} / ${GOAL} XP</span>`;
+ else $("#hud").innerHTML=S.teams.map((t,i)=>`<span class="chip ${t.cls} ${i===S.turn&&$("#q").classList.contains("on")?"turn":""}">${t.n} ${t.s} XP</span>`).join("");}
+
+/* ---------- Accueil ---------- */
+function home(){clearAll();show("home");const stars=store.get("qw_stars",{}),tot=store.get("qw_xp",0),li=league(tot),L1=LEAGUES[li],L2=LEAGUES[li+1],d=day(),st=streakInfo();
+ $("#nodes").innerHTML=R.map((r,i)=>{const s=stars[r.id]||0,lock=i>0&&!stars[R[i-1].id];
+  return `<button class="node ${lock?"lock":""}" data-r="${i}" ${lock?"disabled":""}><span class="n">${lock?"–":i+1}</span><span><b>${r.name}</b><small>${lock?"Termine la manche précédente":r.sub}</small></span><span class="st">${[0,1,2].map(k=>`<span class="${k<s?"":"off"}">${IC.crown}</span>`).join("")}</span></button>`}).join("");
+ $$(".node").forEach(n=>n.onclick=()=>start([R[+n.dataset.r]],false));
+ $("#stats").innerHTML=`<div class="stat">${IC.flame}<b>${st.n}</b><small>jour${st.n>1?"s":""} de série</small></div>
+ <div class="stat">${ring(d.xp,GOAL)}<b>${d.xp} / ${GOAL}</b><small>objectif XP du jour</small></div>
+ <div class="stat">${IC.gem}<b>${store.get("qw_gems",0)}</b><small>gemmes</small></div>
+ <div class="stat">${IC.bolt}<b>${tot}</b><small>XP au total</small></div>
+ <div class="stat league" style="--l:${L1[2]}"><b style="color:${L1[2]}">Ligue ${L1[0]}</b><small>${L2?`Encore ${L2[1]-tot} XP pour la ligue ${L2[0]}`:"Ligue la plus haute !"}</small><div class="qb"><i style="width:${L2?Math.round((tot-L1[1])/(L2[1]-L1[1])*100):100}%;background:${L1[2]}"></i></div></div>`;
+ $("#quests").innerHTML=questsHTML();
+ hud();focusFirst("#playAll");}
+$("#mSolo").onclick=()=>{S.mode="solo";$("#mSolo").classList.add("on");$("#mTeam").classList.remove("on");hud()};
+$("#mTeam").onclick=()=>{S.mode="team";$("#mTeam").classList.add("on");$("#mSolo").classList.remove("on");hud()};
+$("#playAll").onclick=()=>start(R,true);
+$("#playNoL").onclick=()=>start(R,false);
+
+function reset(plan){S.plan=plan;S.ri=0;S.xp=0;S.combo=0;S.turn=0;S.missed=[];S.tc=0;S.tt=0;S.t0=Date.now();S.teams.forEach(t=>{t.s=0;t.c=0})}
+function start(plan,withLesson){reset(plan);hud();if(withLesson){S.flow=true;lesson(0)}else startRound();}
+
+/* ---------- Cours ---------- */
+let li=0;
+function lesson(i){clearAll();li=Math.max(0,Math.min(L.length-1,i));show("lesson");$("#slide").innerHTML=L[li];
+ $("#ldots").innerHTML=L.map((_,k)=>`<i class="${k===li?"on":""}"></i>`).join("");
+ $("#lprev").disabled=li===0;$("#lnext").textContent=li===L.length-1?(S.flow?"C'est parti !":"Jouer !"):"Suivant";focusFirst("#lnext");}
+$("#lprev").onclick=()=>lesson(li-1);
+$("#lnext").onclick=()=>{if(li<L.length-1)return lesson(li+1);if(!S.flow)reset(R);S.flow=false;startRound()};
+
+/* ---------- Manches ---------- */
+function startRound(){clearAll();const r=S.plan[S.ri];
+ S.queue=(r.keep?r.items:shuffle(r.items)).map(it=>({it,retry:false}));S.qi=0;S.rc=0;S.rt=0;S.rxp=0;S.rt0=Date.now();S.hearts=5;
+ show("intro");$("#inN").textContent=`Manche ${R.indexOf(r)+1} sur ${R.length}`;$("#inT").textContent=r.name;$("#inS").textContent=r.sub+(S.mode==="team"?" · les équipes jouent chacune leur tour":" · 5 cœurs pour finir la manche · prends ton temps, tu cliques sur Suivant quand tu es prêt");
+ let n=3;$("#cd").textContent=n;SFX.cd();
+ every(()=>{n--;if(n>0){$("#cd").textContent=n;SFX.cd()}else if(n===0){$("#cd").textContent="Go !";SFX.go()}else{clearAll();ask()}},1000);}
+
+function drawHearts(hit){const h=$("#qhearts");if(S.mode==="team"){h.innerHTML="";return}h.innerHTML=`${IC.heart}${S.hearts}`;h.classList.remove("hit");if(hit){void h.offsetWidth;h.classList.add("hit")}}
+function ask(){clearAll();const r=S.plan[S.ri];
+ if(S.qi>=S.queue.length)return endRound();
+ const {it,retry}=S.queue[S.qi];S.cur={it,retry,r};S.answered=false;S.paused=false;
+ show("q");$("#sheet").className="sheet";
+ $("#pfill").style.width=(S.qi/S.queue.length*100)+"%";drawHearts();
+ $("#qround").textContent=r.name+(retry?" · rattrapage":"");$("#qprog").textContent=`${Math.min(S.qi+1,S.queue.length)} / ${S.queue.length}`;
+ const team=S.mode==="team",t=S.teams[S.turn];
+ $("#qturn").style.cssText=team?`background:${t.col};color:#17123a`:"display:none";$("#qturn").textContent=team?`Au tour de l'équipe ${t.n} !`:"";
+ comboChip();hud();
+ if(r.type==="pick")renderPick(it);else if(r.type==="tf")renderTF(it);else renderWord(it);
+ startTimer(r.time);}
+const cnow=()=>S.mode==="team"?S.teams[S.turn].c:S.combo;
+function comboChip(){const c=cnow();$("#qcombo").innerHTML=c>=2?`${IC.flame}${c} d'affilée`:`${IC.flame}0`;$("#qcombo").classList.toggle("hot",c>=3)}
+
+function startTimer(sec){S.tLeft=sec;S.tMax=sec;const f=$("#tfill");f.style.width="100%";f.classList.remove("low");let lastSec=sec;
+ every(()=>{if(S.answered)return;S.tLeft=Math.max(0,S.tLeft-.1);f.style.width=(S.tLeft/S.tMax*100)+"%";
+  const s=Math.ceil(S.tLeft);if(s<=3){f.classList.add("low");if(s!==lastSec&&s>0)SFX.tick()}lastSec=s;
+  if(S.onTick)S.onTick(S.tMax-S.tLeft);
+  if(S.tLeft<=0)timeout()},100);}
+
+function renderPick(it){S.onTick=null;
+ $("#qbody").innerHTML=`<div class="sent">${it.q.replace("___",'<span class="blank" id="blank">?</span>')}</div>${it.r?`<div class="reply"><span>Réponse :</span>« ${it.r} »</div>`:""}
+ <div class="choices">${W.map((w,i)=>`<button class="ch" data-w="${w}" style="--c:${WC[w]}"><kbd>${i+1}</kbd>${w}</button>`).join("")}</div>`;
+ $$(".ch").forEach(b=>b.onclick=()=>answerPick(b.dataset.w));focusFirst(".ch");}
+function answerPick(w){if(S.answered)return;S.answered=true;const it=S.cur.it,ok=it.a.includes(w);
+ $$(".ch").forEach(b=>{b.disabled=true;if(it.a.includes(b.dataset.w))b.classList.add("good");else if(b.dataset.w===w)b.classList.add("bad")});
+ const bl=$("#blank");bl.textContent=ok?w:it.a[0];bl.classList.add(ok?"ok":"ko");
+ const alt=it.a.length>1?` (accepté aussi : ${it.a.filter(x=>x!==(ok?w:it.a[0])).join(", ")})`:"";
+ result(ok,`${ok?"":"Bonne réponse : "+it.a[0]+". "}${it.why}${ok?alt:""}`,it.q.replace("___",it.a[0]));}
+
+function renderTF(it){S.onTick=null;
+ $("#qbody").innerHTML=`<div class="sent" style="font-size:2.6rem">${it.q}</div><div class="tf"><button class="v" data-v="1"><kbd>1</kbd>Vrai</button><button class="f" data-v="0"><kbd>2</kbd>Faux</button></div>`;
+ $$(".tf button").forEach(b=>b.onclick=()=>answerTF(b.dataset.v==="1"));focusFirst(".tf .v");}
+function answerTF(v){if(S.answered)return;S.answered=true;const it=S.cur.it,ok=v===it.a;
+ $$(".tf button").forEach(b=>{b.disabled=true;if((b.dataset.v==="1")!==it.a)b.classList.add("dim")});
+ result(ok,`${ok?"":"C'était "+(it.a?"VRAI":"FAUX")+". "}${it.why}`,`${it.q} → ${it.a?"Vrai":"Faux"}`);}
+
+function renderWord(it){const w=it.w,n=w.length;S.order=shuffle([...Array(n).keys()].slice(1));
+ const tiles=it.m==="anagram"?shuffle(w.split("").map((ch,i)=>({ch,i}))):null;S.tiles=tiles;S.shown=tiles?new Set():new Set([0]);
+ $("#qbody").innerHTML=`<div class="clue">Indice : <b>${it.fr}</b> · ${tiles?"lettres mélangées":"lettres qui apparaissent"}</div>
+ <div class="sent" style="font-size:2.2rem">${it.s.replace("___",'<span class="blank">?</span>')}</div>
+ ${tiles?`<div class="tiles">${tiles.map(t=>`<span class="tile" data-i="${t.i}" style="--r:${(Math.random()*16-8).toFixed(0)}deg">${t.ch}</span>`).join("")}</div>`:""}
+ <div class="slots">${w.split("").map((c,i)=>`<span class="slot" data-i="${i}"></span>`).join("")}</div>
+ <button class="buzz" id="buzz"><kbd>B</kbd>Buzz ! J'ai trouvé</button>`;
+ drawSlots();$("#buzz").onclick=buzz;focusFirst("#buzz");
+ S.onTick=el=>{const frac=el/S.tMax,target=tiles?Math.floor(frac*(n-2)):1+Math.floor(frac*(n-1));
+  while(S.shown.size<Math.min(target,n-1)){const i=tiles?[...Array(n).keys()].find(k=>!S.shown.has(k)):S.order.find(k=>!S.shown.has(k));S.shown.add(i);SFX.pop()}drawSlots()};}
+function drawSlots(all){const w=S.cur.it.w;$$(".slot").forEach(s=>{const i=+s.dataset.i,on=all||S.shown.has(i);s.textContent=on?w[i]:"";s.classList.toggle("on",on)});
+ if(S.tiles)$$(".tile").forEach(t=>t.classList.toggle("used",S.shown.has(+t.dataset.i)||!!all))}
+function buzz(){if(S.answered)return;S.answered=true;SFX.buzz();S.hidden=S.cur.it.w.length-S.shown.size;drawSlots(true);
+ const who=S.mode==="team"?`L'équipe ${S.teams[S.turn].n} a trouvé`:"Tu as trouvé";
+ $("#buzz").outerHTML=`<div class="clue">${who} <b>${S.cur.it.w}</b> ?</div><div class="judge"><button id="jOk" style="background:var(--ok);color:#06210f">Oui, trouvé</button><button id="jKo" style="background:var(--ko)">Non, raté</button></div>`;
+ $("#jOk").onclick=()=>judge(true);$("#jKo").onclick=()=>judge(false);focusFirst("#jOk");}
+function judge(ok){$$(".judge button").forEach(b=>b.disabled=true);const it=S.cur.it,h=S.hidden;
+ result(ok,`${it.w} = ${it.fr}. ${ok?`Trouvé avec ${h} lettre${h>1?"s":""} cachée${h>1?"s":""} !`:"Il t'attend dans les cartes."}`,`${it.fr} → ${it.w}`);}
+
+function timeout(){if(S.answered)return;S.answered=true;const {it,r}=S.cur;
+ if(r.type==="pick"){$$(".ch").forEach(b=>{b.disabled=true;if(it.a.includes(b.dataset.w))b.classList.add("good")});const bl=$("#blank");bl.textContent=it.a[0];bl.classList.add("ko");result(false,`Temps écoulé ! C'était ${it.a[0]}. ${it.why}`,it.q.replace("___",it.a[0]))}
+ else if(r.type==="tf"){$$(".tf button").forEach(b=>b.disabled=true);result(false,`Temps écoulé ! C'était ${it.a?"VRAI":"FAUX"}. ${it.why}`,`${it.q} → ${it.a?"Vrai":"Faux"}`)}
+ else{drawSlots(true);$("#buzz")?.remove();S.hidden=0;result(false,`Temps écoulé ! Le mot était ${it.w} (${it.fr}).`,`${it.fr} → ${it.w}`)}}
+
+/* XP : 10 de base + rapidité (jusqu'à 5) + bonus de série ; boss x2 ; rattrapage /2 */
+function result(ok,txt,memo){const {r,retry}=S.cur,team=S.mode==="team",t=S.teams[S.turn];
+ if(!retry){S.rt++;S.tt++;if(ok){S.rc++;S.tc++}}
+ let xp=0;
+ if(ok){if(team)t.c++;else S.combo++;const c=cnow();
+  const speed=r.type==="word"?Math.min(5,S.hidden||0):Math.round(S.tLeft/S.tMax*5);
+  xp=Math.max(1,Math.round((10+speed+(c>=10?10:c>=5?5:c>=3?3:0))*r.mult*(retry?.5:1)));
+  if(team)t.s+=xp;else S.xp+=xp;S.rxp+=xp;
+  addDay(d=>{d.xp+=xp;d.best=Math.max(d.best,c)});
+  SFX.ok();xpPop(xp);
+  if([3,5,10,15,20].includes(c)){later(()=>{banner(`${IC.flame}${c} d'affilée !`);SFX.combo(c)},250)}}
+ else{if(team)t.c=0;else{S.combo=0;S.hearts--;drawHearts(true);later(()=>SFX.heart(),200)}SFX.ko();if(!retry)S.missed.push(memo);
+  if(!team&&!retry&&r.type!=="word")S.queue.push({it:S.cur.it,retry:true})}
+ comboChip();$("#pfill").style.width=((S.qi+1)/S.queue.length*100)+"%";
+ $("#shT").textContent=(team?`Équipe ${t.n} : `:"")+(ok?pickOne(["Bravo !","Excellent !","Yes!","Parfait !","Bien joué !","Génial !"]):pickOne(["Presque !","Oups…","Pas tout à fait"]));
+ $("#shP").textContent=txt+(!ok&&!team&&!retry&&r.type!=="word"?" Elle reviendra en fin de manche.":"");
+ {const it=S.cur.it;$("#shEn").textContent=r.type==="pick"?it.q.replace("___",it.a[0]):r.type==="word"?it.s.replace("___",it.w.toLowerCase()):"";}
+ $("#shTr").textContent=S.cur.it.tr?`Traduction : ${S.cur.it.tr}`:"";
+ $("#shPts").textContent=ok?`+${xp} XP`:"";
+ $("#shMouth").setAttribute("d",ok?"M46 100 q14 14 28 0":"M46 108 q14 -12 28 0");
+ $("#sheet").className="sheet on"+(ok?"":" ko");hud();
+ $("#shNext").focus();later(()=>$("#shNext").focus(),60);}
+
+function next(){clearAll();if(S.mode==="team")S.turn^=1;S.qi++;if(S.mode==="solo"&&S.hearts<=0)return noHearts();ask();}
+$("#shNext").onclick=next;
+$("#qx").onclick=home;
+
+function noHearts(){clearAll();show("nohearts");SFX.sad();const g=store.get("qw_gems",0);
+ $("#nhBody").innerHTML=`${MASCOT(true)}<h2>Plus de cœurs !</h2><p class="sub">Tu as fait 5 erreurs dans cette manche. Recharge tes cœurs ou recommence la manche.</p>
+ <div class="row"><button class="cta" id="nhGem" ${g<30?"disabled":""}>${IC.heart}Recharger · 30 ${IC.gem}</button><button class="cta2" id="nhRe">Recommencer la manche</button><button class="cta2" id="nhHome">Accueil</button></div>
+ <p class="sub">Tu as ${g} gemmes. Les quêtes du jour en rapportent.</p>`;
+ $("#nhGem").onclick=()=>{store.set("qw_gems",g-30);S.hearts=5;SFX.gem();ask()};$("#nhRe").onclick=startRound;$("#nhHome").onclick=home;
+ focusFirst(g>=30?"#nhGem":"#nhRe");}
+
+function countUp(el,to,fmt){let v=0;const step=Math.max(1,Math.ceil(to/24));const id=every(()=>{v=Math.min(to,v+step);el.textContent=fmt(v);SFX.xp();if(v>=to)clearInterval(id)},45)}
+
+function endRound(){clearAll();const r=S.plan[S.ri];const acc=S.rt?S.rc/S.rt:0;const st=acc>=.9?3:acc>=.7?2:1;
+ const stars=store.get("qw_stars",{});stars[r.id]=Math.max(stars[r.id]||0,st);store.set("qw_stars",stars);
+ addDay(d=>d.rounds++);
+ const last=S.ri>=S.plan.length-1;
+ show("done");SFX.win();
+ $("#doneBody").innerHTML=`${MASCOT()}<h2>Manche terminée !</h2><p class="sub">${r.name}</p>
+ <div class="crowns">${[0,1,2].map(k=>`<span class="${k<st?"":"off"}">${IC.crown}</span>`).join("")}</div>
+ <div class="boxes"><div class="bx" style="--c:var(--y)"><small>XP gagnés</small><b>${IC.bolt}<span id="b1">0</span></b></div>
+ <div class="bx" style="--c:var(--ok)"><small>${acc>=.9?"Impressionnant":acc>=.7?"Bien":"Précision"}</small><b>${IC.target}<span id="b2">0 %</span></b></div>
+ <div class="bx" style="--c:var(--blue)"><small>Rapide</small><b>${IC.clock}<span>${mmss(Date.now()-S.rt0)}</span></b></div></div>
+ <button class="cta" id="dNext">${last?"Voir les résultats":"Manche suivante"}</button>`;
+ countUp($("#b1"),S.rxp,v=>v);later(()=>countUp($("#b2"),Math.round(acc*100),v=>v+" %"),700);
+ const go=()=>{clearAll();S.ri++;if(!last)startRound();else endGame()};
+ $("#dNext").onclick=go;
+ if(st===3)confetti();focusFirst("#dNext");}
+
+function endGame(){clearAll();const team=S.mode==="team";const gain=team?S.teams[0].s+S.teams[1].s:S.xp;
+ const before=league(store.get("qw_xp",0));store.set("qw_xp",store.get("qw_xp",0)+gain);const after=league(store.get("qw_xp",0));
+ if(after>before)later(()=>{toast(`Promotion : ligue ${LEAGUES[after][0]} !`);SFX.gem()},1500);
+ if(bumpStreak())streakScreen();else final();}
+
+function streakScreen(){show("streak");SFX.streak();const s=streakInfo(),t=today(),days=new Set(s.days||[]);const lab=["D","L","M","M","J","V","S"];
+ $("#streakBody").innerHTML=`<div class="bigflame">${IC.flame}</div><h2>${s.n}</h2><p class="sub" style="font-size:1.6rem;color:#fff;font-weight:800">jour${s.n>1?"s":""} de série !</p>
+ <div class="week">${[6,5,4,3,2,1,0].map(k=>{const dd=t-k;const wd=new Date(dd*864e5).getUTCDay();return `<div>${lab[wd]}<i class="${days.has(dd)?"on":""}">${days.has(dd)?"✓":""}</i></div>`}).join("")}</div>
+ <p class="sub">Reviens demain pour garder ta flamme allumée.</p><button class="cta" id="sNext">Continuer</button>`;
+ $("#sNext").onclick=final;focusFirst("#sNext");}
+
+function final(){clearAll();show("end");const acc=S.tt?Math.round(S.tc/S.tt*100):0;const st=acc>=90?3:acc>=70?2:acc>=40?1:0;
+ const team=S.mode==="team",d=day();let head="";
+ if(team){const [a,b]=S.teams;const w=a.s===b.s?"Égalité parfaite !":`L'équipe ${a.s>b.s?a.n:b.n} gagne !`;
+  head=`<h2>${w}</h2><div class="teamres">${S.teams.map(t=>`<div style="background:${t.col}">${t.n}<br>${t.s} XP</div>`).join("")}</div>`}
+ else{const best=store.get("qw_best",0),rec=S.xp>best;if(rec)store.set("qw_best",S.xp);
+  head=`<h2>${rec?"Nouveau record !":st===3?"Champion des mots-questions !":"Partie terminée !"}</h2>
+  <div class="boxes"><div class="bx" style="--c:var(--y)"><small>XP de la partie</small><b>${IC.bolt}${S.xp}</b></div><div class="bx" style="--c:var(--ok)"><small>Précision</small><b>${IC.target}${acc} %</b></div><div class="bx" style="--c:var(--blue)"><small>Temps</small><b>${IC.clock}${mmss(Date.now()-S.t0)}</b></div><div class="bx" style="--c:var(--p)"><small>Record</small><b>${rec?S.xp:best}</b></div></div>`}
+ $("#endBody").innerHTML=`<div class="stars">${"★".repeat(st)}<i>${"★".repeat(3-st)}</i></div>${head}
+ <div class="endside"><div class="goal">${ring(d.xp,GOAL)}<div><b>${d.xp} / ${GOAL} XP</b><small>${d.xp>=GOAL?"Objectif du jour atteint !":`Encore ${GOAL-d.xp} XP aujourd'hui`}</small></div></div><div class="quests">${questsHTML()}</div></div>
+ ${S.missed.length?`<div class="missed"><h3>Points à revoir</h3><ul>${S.missed.map(m=>`<li>${m.replace(/→ (.*)$/,"→ <b>$1</b>")}</li>`).join("")}</ul></div>`:`<p class="sub">Zéro erreur, chapeau !</p>`}
+ <div class="row"><button class="cta" id="again">Rejouer</button><button class="cta2" id="toCards">Réviser avec les cartes</button><button class="cta2" id="toHome">Accueil</button></div>`;
+ $("#again").onclick=()=>start(S.plan,false);$("#toCards").onclick=()=>cards();$("#toHome").onclick=home;
+ hud();if(st>=2||team){SFX.win();confetti()}focusFirst("#again");}
+
+function confetti(){const cols=["#ffd23f","#ff5d8f","#3ddbd9","#3ccf6e","#4d9dff"];for(let i=0;i<70;i++){const d=document.createElement("i");d.className="conf";d.style.cssText=`left:${Math.random()*100}vw;background:${pickOne(cols)};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),5500)}}
+
+/* ---------- Cartes (méthode des J) ---------- */
+const J=[0,1,3,7,14,30,60];
+const CARDS=[...W.map(w=>({id:"w-"+w,f:w,b:`${INFO[w].fr} → ${INFO[w].asks}`,x:INFO[w].ex})),
+ ...W.map(w=>({id:"r-"+w,f:`${INFO[w].fr}`,b:w,x:INFO[w].asks})),
+ ...VOCX.map(v=>({id:"v-"+v.w,f:v.fr,b:v.w,x:"vocabulaire"}))];
+let deck=[],ci=0;
+function cards(all){clearAll();show("cards");const st=store.get("qw_cards",{});
+ deck=shuffle(CARDS.filter(c=>all===true||!st[c.id]||st[c.id].due<=today()));ci=0;showCard();}
+function showCard(){clearAll();const B=$("#cardsBody");
+ if(ci>=deck.length){const st=store.get("qw_cards",{});const nx=Math.min(...CARDS.map(c=>st[c.id]?st[c.id].due:today()));const d=nx-today();
+  B.innerHTML=`<h2 class="big" style="font-size:2.6rem;color:var(--y)">Tout est révisé pour aujourd'hui !</h2><p class="sub">${d>0?`Prochaines cartes dans ${d} jour${d>1?"s":""} (J+${d}).`:"Reviens plus tard pour la suite."}</p><div class="row"><button class="cta" id="cAll">Réviser quand même</button><button class="cta2" id="cHome">Jouer au quiz</button></div>`;
+  $("#cAll").onclick=()=>cards(true);$("#cHome").onclick=home;return focusFirst("#cAll")}
+ const c=deck[ci];
+ B.innerHTML=`<p class="sub">Carte ${ci+1} / ${deck.length} · méthode des J : J0 · J1 · J3 · J7 · J14 · J30 · J60</p>
+ <button class="card" id="card"><span class="f">${c.f}</span><small id="cHint">Réponse dans quelques secondes · appuie pour retourner</small></button>
+ <div class="adv" style="width:min(40rem,100%)"><i id="cFill"></i></div><div class="rate" id="rate"></div>`;
+ $("#card").onclick=reveal;let left=6000;every(()=>{left-=100;$("#cFill").style.width=(100-left/60)+"%";if(left<=0)reveal()},100);focusFirst("#card");}
+function reveal(){if($("#rate").innerHTML)return;clearAll();const c=deck[ci];SFX.pop();
+ $("#card").innerHTML=`<span class="f">${c.f}</span><span class="b">${c.b}</span><small>${c.x}</small>`;
+ const st=store.get("qw_cards",{});const s=st[c.id]?st[c.id].step:0;
+ const opts=[["Encore",0,"#ff8a8a","J0"],["Difficile",Math.max(1,s),"#ffc36b","J+"+J[Math.max(1,s)]],["Bien",Math.min(6,s+1),"#8be0a8","J+"+J[Math.min(6,s+1)]],["Facile",Math.min(6,s+2),"#9fe7ff","J+"+J[Math.min(6,s+2)]]];
+ $("#rate").innerHTML=opts.map(([l,n,col,j],i)=>`<button data-n="${n}" data-i="${i}" style="background:${col}">${l}<small>${j}</small></button>`).join("");
+ $$("#rate button").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;st[c.id]={step:n,due:today()+(b.dataset.i==="0"?0:J[n])};store.set("qw_cards",st);if(b.dataset.i==="0")deck.push(c);ci++;showCard()});
+ focusFirst('#rate button[data-i="2"]');}
+
+/* ---------- Feuille blanche ---------- */
+const KP=["Who = qui ? → une personne","Whose = à qui ? → le propriétaire (Whose + nom)","What = que / quoi / quel ? → choix ouvert","Which = lequel ? → choix limité (or, of these)","Where = où ? → un lieu","When = quand ? → un moment (jour, mois, année)","What time = à quelle heure ? → heure précise","Who's (= Who is) ≠ Whose","Ordre : mot-question + auxiliaire + sujet + verbe","Who / Whose + nom sujet → pas de do / did"];
+function blank(){clearAll();show("blank");const last=store.get("qw_blank",null);
+ $("#blankBody").innerHTML=`<h2 class="big" style="font-size:2.6rem;color:var(--y)">Feuille blanche</h2>
+ <p class="sub">Sans regarder : écris les 7 mots-questions, leur sens, un exemple, et la règle de l'ordre des mots.${last?` Prochaine révision prévue : J+${Math.max(0,last.due-today())}.`:""}</p>
+ <textarea id="bt" placeholder="Who = …">${store.get("qw_draft","")}</textarea><button class="cta" id="bc">Comparer avec les points clés</button>`;
+ $("#bt").oninput=e=>store.set("qw_draft",e.target.value);$("#bc").onclick=compare;focusFirst("#bt");}
+function compare(){const sel=new Set();
+ $("#blankBody").innerHTML=`<h2 class="big" style="font-size:2.4rem;color:var(--y)">Coche ce que tu avais écrit</h2>
+ <div class="check">${KP.map((k,i)=>`<button data-i="${i}"><i></i>${k}</button>`).join("")}</div><button class="cta" id="bv">Valider</button>`;
+ $$(".check button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle("on");b.querySelector("i").textContent=sel.has(i)?"✓":""});
+ $("#bv").onclick=()=>{const p=Math.round(sel.size/KP.length*100);const d=p<50?1:p<80?3:7;store.set("qw_blank",{due:today()+d,p});
+  $("#blankBody").innerHTML=`<div class="stars">${p}%</div><h2 class="big" style="font-size:2.4rem">${p>=80?"Super mémoire !":p>=50?"Pas mal, encore un effort !":"On recommence bientôt !"}</h2>
+  <p class="sub">Prochaine feuille blanche : J+${d}.</p>${sel.size<KP.length?`<div class="missed"><h3>À revoir</h3><ul>${KP.filter((_,i)=>!sel.has(i)).map(k=>`<li>${k}</li>`).join("")}</ul></div>`:""}
+  <div class="row"><button class="cta" id="bq">Jouer au quiz</button><button class="cta2" id="bn">Nouvelle feuille</button></div>`;
+  store.set("qw_draft","");$("#bq").onclick=home;$("#bn").onclick=blank;focusFirst("#bq")};
+ focusFirst(".check button");}
+
+/* ---------- Navigation & clavier ---------- */
+$$(".tab").forEach(t=>t.onclick=()=>{const g=t.dataset.go;if(g==="home")home();else if(g==="lesson"){S.flow=false;clearAll();lesson(0)}else if(g==="cards")cards();else blank()});
+$("#snd").onclick=()=>{sound=!sound;$("#snd").textContent="Son : "+(sound?"oui":"non");$("#snd").setAttribute("aria-pressed",sound)};
+$("#fs").onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+
+function nav(dir){const els=$$(".screen.on button:not([disabled]),.screen.on textarea,header button").filter(e=>e.offsetParent!==null);const cur=document.activeElement;
+ if(!els.includes(cur)){els.find(e=>!e.closest("header"))?.focus();return}
+ const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+ for(const e of els){if(e===cur)continue;const b=e.getBoundingClientRect(),dx=b.left+b.width/2-ax,dy=b.top+b.height/2-ay;
+  const p=dir==="ArrowRight"?dx:dir==="ArrowLeft"?-dx:dir==="ArrowDown"?dy:-dy,s=dir==="ArrowRight"||dir==="ArrowLeft"?Math.abs(dy):Math.abs(dx);
+  if(p<=4)continue;const sc=p+s*2.5;if(sc<bs){bs=sc;best=e}}
+ best?.focus();}
+document.addEventListener("keydown",e=>{const k=e.key,ta=e.target.tagName==="TEXTAREA";
+ if(ta){if(k==="Escape")e.target.blur();return}
+ const on=$(".screen.on").id;
+ if(k==="Escape"||k==="Backspace"||k==="BrowserBack"){e.preventDefault();return home()}
+ if(on==="q"&&!S.answered){const r=S.cur.r;
+  if(r.type==="pick"&&/^[1-7]$/.test(k))return answerPick(W[+k-1]);
+  if(r.type==="tf"&&(k==="1"||k==="2"))return answerTF(k==="1");
+  if(r.type==="word"&&(k==="b"||k==="B"))return buzz();}
+ if(on==="q"&&S.answered&&k===" "&&$("#sheet").classList.contains("on")){e.preventDefault();return next()}
+ if(on==="lesson"&&(k==="ArrowRight"||k==="ArrowLeft"||k===" ")){e.preventDefault();return k==="ArrowLeft"?$("#lprev").click():$("#lnext").click()}
+ if(k.startsWith("Arrow")){e.preventDefault();nav(k)}
+ if(k==="m"||k==="M")$("#snd").click();});
+
+home();
+}
+</script>
+</body>
+</html>

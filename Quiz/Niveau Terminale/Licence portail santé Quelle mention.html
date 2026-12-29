@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz mention LPS 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#151833);--card:light-dark(#fff,#22274d);--ink:light-dark(#151833,#f7f5f0);--mut:light-dark(#5b6080,#a8adcc);--line:light-dark(#e4e1d8,#323866);--coral:#ff6b5b;--teal:#1fb89d;--yel:#ffc857;--ind:#151833}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+h1,h2,h3{line-height:1.1;margin:0}
+.small{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ind);color:#f7f5f0;padding:28px 16px 0}
+header .in{max-width:760px;margin:0 auto}
+header h1{font-size:clamp(30px,7vw,46px);font-weight:800}
+header p{color:#c9cce6;margin:10px 0 20px;max-width:60ch}
+nav{display:flex;gap:6px}
+nav button{background:none;border:0;padding:12px 16px;min-height:44px;border-radius:14px 14px 0 0;color:#c9cce6;font-weight:600}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="in">
+<h1>Quelle mention pour ta licence portail santé ?</h1>
+<p>7 questions pour choisir ton bloc disciplinaire, puis où le trouver en Île-de-France. Rentrée 2027.</p>
+<nav role="tablist">
+<button role="tab" data-t="quiz" aria-selected="true">Quiz</button>
+<button role="tab" data-t="facs" aria-selected="false">Les facs</button>
+<button role="tab" data-t="regles" aria-selected="false">Règles clés</button>
+</nav></div></header>
+
+<main>
+<style>
+section[hidden]{display:none}
+.bar{height:10px;background:var(--line);border-radius:6px;margin:24px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral);border-radius:6px;transition:width .4s}
+.q{background:var(--card);border-radius:24px;padding:24px;margin-top:12px;animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+.q h2{font-size:clamp(22px,5vw,30px);font-weight:800;margin-bottom:6px}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px 16px;min-height:56px;font-weight:600;transition:border-color .15s,transform .1s}
+.opt:active{transform:scale(.98)}
+.opt b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:14px}
+.opt.on{border-color:var(--coral)}.opt.on b{background:var(--coral);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{background:var(--coral);color:#fff;border:0;border-radius:999px;padding:12px 22px;min-height:48px;font-weight:800}
+.ghost{background:none;border:2px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600}
+.res{display:grid;gap:14px;margin-top:16px}
+.m{background:var(--card);border-radius:22px;padding:20px;border-left:8px solid var(--teal);animation:in .4s ease-out both}
+.m:nth-child(2){border-color:var(--yel);animation-delay:.1s}.m:nth-child(3){border-color:var(--coral);animation-delay:.2s}
+.m h3{font-size:24px;font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.m h3 span{font-size:16px;color:var(--mut);font-weight:600}
+.m ul{margin:8px 0;padding-left:20px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.chip.y{background:var(--teal);color:#fff;border-color:var(--teal)}.chip.w{background:var(--yel);color:var(--ind);border-color:var(--yel)}
+.warn{background:var(--card);border-radius:18px;padding:16px 18px;margin-top:14px;border:2px dashed var(--coral)}
+.check{background:var(--ind);color:#f7f5f0;border-radius:22px;padding:22px;margin-top:18px}
+.check h3{font-size:22px;margin-bottom:8px}.check li{margin:6px 0}
+</style>
+<section id="quiz" role="tabpanel">
+<div class="bar"><i id="prog" style="width:0"></i></div>
+<div class="small" id="step"></div>
+<div id="stage"></div>
+</section>
+
+<style>
+.fac{background:var(--card);border-radius:22px;padding:20px;margin-top:14px}
+.fac h3{font-size:22px;font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.ok{background:var(--teal);color:#fff}.pv{background:var(--yel);color:var(--ind)}.nd{background:var(--line);color:var(--mut)}
+.lst{display:grid;gap:6px;margin-top:12px}
+.li{display:flex;align-items:center;gap:10px;font-size:15px}
+.li span{flex:none;width:9em}.li em{flex:1;height:12px;background:var(--line);border-radius:6px;overflow:hidden;font-style:normal}
+.li em i{display:block;height:100%;background:var(--teal)}
+.li small{flex:none;width:3em;text-align:right;color:var(--mut)}
+</style>
+<section id="facs" role="tabpanel" hidden>
+<p class="small" style="margin-top:20px">État au 10 décembre 2026. Les fiches officielles arrivent avec la carte des formations Parcoursup le 17 décembre 2026 : vérifie-les avant de choisir.</p>
+<div id="faclist"></div>
+</section>
+
+<style>
+.rule{background:var(--card);border-radius:22px;padding:20px;margin-top:14px}
+.rule h3{font-size:22px;font-weight:800;margin-bottom:10px}
+.blk{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.blk div{height:28px;border-radius:8px;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.steps{display:grid;gap:10px}
+.st{display:flex;gap:12px;align-items:flex-start}
+.st b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px}
+.tr{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tr div{background:var(--bg);border-radius:14px;padding:10px 12px;font-size:14px;border:1px solid var(--line)}
+.tr strong{font-size:18px}
+</style>
+<section id="regles" role="tabpanel" hidden>
+<div class="rule"><h3>1 an = 60 ECTS en 3 blocs</h3>
+<div class="blk"><span>Santé</span><div style="width:100%;background:var(--coral)">24–30 ECTS</div></div>
+<div class="blk"><span>Disciplinaire</span><div style="width:100%;background:var(--teal)">24–30 ECTS</div></div>
+<div class="blk"><span>Transversal</span><div style="width:40%;background:#c9a23a">6–12</div></div>
+<p class="small">Santé : anatomie, biologie, chimie, physiologie. Disciplinaire : la mention choisie sur Parcoursup. Transversal : anglais, SHS, éthique, numérique. Exemples : Paris-Saclay 30/24/6, UPEC (projet) 27/27/6.</p>
+<p><strong>Santé et disciplinaire doivent être validés séparément, sans compensation.</strong></p></div>
+
+<div class="rule"><h3>Le classement : la tranche d'abord</h3>
+<div class="steps">
+<div class="st"><b style="background:#c9a23a">1</b><div>Dans ta mention, on te classe par <strong>tranche de 10 %</strong> (tranche 1 = top 10 %).</div></div>
+<div class="st"><b style="background:#c9a23a">2</b><div>Toutes mentions réunies, tranche par tranche, <strong>seule la note du bloc santé</strong> départage.</div></div></div>
+<div class="tr">
+<div>Tranche 1 · B<br><strong>Santé 17</strong> · 1er</div><div>Tranche 1 · D<br><strong>Santé 16</strong> · 2e</div><div>Tranche 1 · A<br><strong>Santé 14</strong> · 3e</div><div style="border-color:var(--coral)">Tranche 2 · C<br><strong>Santé 18</strong> · 4e</div></div>
+<p class="small">C a la meilleure note santé mais passe après A : sa tranche est moins bonne. Être dans les meilleurs de sa mention compte donc autant que le bloc santé.</p></div>
+
+<div class="rule"><h3>Fin de 1re année : 4 issues</h3>
+<div class="steps">
+<div class="st"><b style="background:var(--teal)">✓</b><div><strong>Classé parmi les meilleurs</strong> → 2e année de médecine, odontologie, pharmacie, maïeutique ou kiné.</div></div>
+<div class="st"><b style="background:#c9a23a">↗</b><div><strong>Validé, pas classé</strong> → L2 de ta mention, notes santé gardées, 2e candidature possible après la L2.</div></div>
+<div class="st"><b style="background:#7d83a8">↺</b><div><strong>Au moins 70 % des ECTS dans chaque bloc</strong> → redoublement possible une seule fois, sans candidature cette année-là.</div></div>
+<div class="st"><b style="background:var(--coral)">✕</b><div><strong>Validation insuffisante</strong> → réorientation via Parcoursup.</div></div></div>
+<p class="small">Pour être classé : moyenne ≥ 10 et blocs santé et disciplinaire validés. Places par mention plafonnées à 50 % des places santé en 2027, puis 40 % en 2028 et 30 % ensuite.</p></div>
+
+<div class="rule"><h3>Sources</h3>
+<p class="small">Arrêté du 13/11/2026 (synthèse <a href="https://www.cidj.com/s-orienter/avec-parcoursup/etudes-de-sante-les-regles-de-la-licence-portail-sante-se-precisent-pour-les-futurs-etudiants">CIDJ</a>) · état des facs franciliennes au 10/12/2026 (<a href="https://diploma-sante.fr/licence-portail-sante-ile-de-france/">Diploma Santé</a>) · <a href="https://odf.u-paris.fr/fr/offre-de-formation/licence-XA/sciences-technologies-sante-STS/licence-portail-sante-FOR29.html">Université Paris Cité</a> · <a href="https://www.universite-paris-saclay.fr/sites/default/files/2026-12/livret_2027-2028_v17_web_double_page.pdf">livret Paris-Saclay</a> · slides de la JPO Antémed Epsilon. Les taux de réussite affichés par les prépas privées sont leurs propres chiffres, non vérifiés par une source officielle.</p></div>
+</section>
+</main>
+
+<script>
+{
+const FACS=[
+ {id:'pc',n:'Université Paris Cité',s:'ok',sl:'Publié',info:'9 parcours · places non publiées'},
+ {id:'sac',n:'Université Paris-Saclay',s:'ok',sl:'Publié, indicatif',info:'545 places au total'},
+ {id:'upec',n:'UPEC (Créteil)',s:'pv',sl:'Provisoire',info:'8 disciplines · 1re année plafonnée à 1 200 places (projet)'},
+ {id:'su',n:'Sorbonne Université',s:'nd',sl:'Non publié',info:'Mentions attendues le 17 décembre'},
+ {id:'spn',n:'Sorbonne Paris Nord',s:'nd',sl:'Non publié',info:'Mentions attendues le 17 décembre'},
+ {id:'uvsq',n:'UVSQ (Versailles)',s:'nd',sl:'Annonce partielle',info:'LPS annoncée, sans mentions ni places'}];
+// availability: true, number of places, or 'u' (unsure)
+const M={
+ sv:{n:'Sciences de la vie',a:{pc:1,sac:180,upec:1}},
+ biomed:{n:'Sciences biomédicales',a:{pc:1,upec:1}},
+ sps:{n:'Sciences pour la santé',a:{pc:1,upec:1}},
+ chimie:{n:'Chimie',a:{pc:1,sac:150,upec:1}},
+ phys:{n:'Physique',a:{pc:1,sac:40}},
+ info:{n:'Informatique',a:{sac:30}},
+ terre:{n:'Sciences de la Terre',a:{sac:20}},
+ droit:{n:'Droit',a:{pc:1,upec:1}},
+ eco:{n:'Économie-gestion',a:{pc:1,sac:40}},
+ aei:{n:'Administration et échanges internationaux',a:{upec:1}},
+ psy:{n:'Psychologie',a:{pc:1}},
+ staps:{n:'STAPS',a:{pc:1,sac:35,upec:'u'}},
+ hum:{n:'Humanités (philo ou lettres)',a:{upec:1}},
+ infirm:{n:'Soins infirmiers',a:{sac:50}}};
+const Q=[
+ {q:'Où as-tu tes meilleures notes ?',o:[
+  ['SVT',{sv:3,biomed:2,sps:2,terre:1}],['Physique-chimie',{chimie:3,phys:3}],['Maths',{info:3,phys:2,eco:1}],
+  ['SES ou histoire-géo',{eco:3,droit:2,aei:2}],['Français ou philo',{hum:3,droit:2,psy:2}],['EPS',{staps:3,sps:1}]]},
+ {q:'Si tu n\'es pas admis en santé, tu te vois en L2 de…',h:'C\'est ton plan B : la mention que tu poursuis si besoin.',o:[
+  ['Biologie, recherche',{sv:3,biomed:3}],['Chimie, labo, industrie',{chimie:3}],['Physique, ingénierie, informatique',{phys:3,info:3,terre:1}],
+  ['Droit, entreprise, international',{droit:3,eco:3,aei:3}],['Psychologie, sciences humaines',{psy:3,hum:2}],['Sport ou soin',{staps:3,sps:2,infirm:3}]]},
+ {q:'Quel métier vises-tu ?',o:[
+  ['Médecine',{biomed:2,sv:1,sps:1}],['Pharmacie',{chimie:3,sv:1}],['Odontologie',{biomed:1,phys:1,sv:1}],
+  ['Maïeutique (sage-femme)',{sps:2,infirm:2,psy:1}],['Kinésithérapie',{staps:3,sps:1}],['Pas encore décidé',{}]]},
+ {q:'Ce que tu aimes vraiment faire',o:[
+  ['Manipuler en labo',{chimie:2,sv:2,biomed:1}],['Résoudre avec des formules',{phys:2,info:2}],['Argumenter, écrire',{droit:2,hum:2,aei:1}],
+  ['Écouter, comprendre les gens',{psy:3,infirm:1}],['Bouger, m\'entraîner',{staps:3}],['Chiffres et décisions',{eco:3}]]},
+ {q:'Ta stratégie pour le bloc disciplinaire',h:'Ton rang dans la mention (ta tranche) compte avant la note santé.',o:[
+  ['Recouper le bloc santé : les révisions se renforcent',{sv:2,biomed:2,sps:2,chimie:1}],
+  ['Une matière différente où je me démarque',{droit:1,eco:1,psy:1,hum:1,staps:1,aei:1}],['Je ne sais pas encore',{}]]},
+ {q:'Ton niveau en sciences au lycée',o:[
+  ['Très solide',{sv:1,chimie:1,phys:1,biomed:1}],['Correct',{sps:1,droit:1,psy:1,eco:1,staps:1}],['Fragile',{droit:2,psy:2,hum:2,eco:1}]]},
+ {q:'Quelles facs vises-tu ?',h:'Plusieurs choix possibles.',multi:1,o:FACS.map(f=>[f.n,f.id]).concat([['Peu importe','any']])}];
+const $=s=>document.querySelector(s),stage=$('#stage');
+let i=0,ans=[],timer=null;
+try{const s=JSON.parse(localStorage.getItem('lpsq')||'null');if(s&&s.length===Q.length){ans=s;i=Q.length}}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(){
+ clearTimeout(timer);
+ $('#prog').style.width=(Math.min(i,Q.length)/Q.length*100)+'%';
+ if(i>=Q.length)return result();
+ const q=Q[i],cur=ans[i];
+ $('#step').textContent='Question '+(i+1)+' sur '+Q.length;
+ stage.innerHTML=`<div class="q"><h2>${q.q}</h2>${q.h?`<div class="small">${q.h}</div>`:''}<div class="opts">${q.o.map((o,k)=>{
+  const on=q.multi?(cur||[]).includes(o[1]):cur===k;
+  return `<button class="opt${on?' on':''}" data-k="${k}"><b>${String.fromCharCode(65+k)}</b>${o[0]}</button>`}).join('')}</div>
+  <div class="row">${i?'<button class="ghost" id="back">← Retour</button>':'<span></span>'}${q.multi?'<button class="btn" id="go">Voir mon résultat</button>':''}</div></div>`;
+ stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+ if($('#back'))$('#back').onclick=()=>{i--;draw()};
+ if($('#go'))$('#go').onclick=()=>{if(!(ans[i]||[]).length)ans[i]=['any'];i++;draw()};
+}
+function pick(k){
+ const q=Q[i];
+ if(q.multi){let s=ans[i]||[];const v=q.o[k][1];
+  if(v==='any')s=['any'];else{s=s.filter(x=>x!=='any');s=s.includes(v)?s.filter(x=>x!==v):s.concat(v)}
+  ans[i]=s;draw();return}
+ ans[i]=k;stage.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
+ timer=setTimeout(()=>{i++;draw()},450);
+}
+function result(){
+ $('#step').textContent='Ton résultat';
+ const sc={},why={};
+ for(const id in M){sc[id]=0;why[id]=[]}
+ Q.forEach((q,n)=>{if(q.multi)return;const o=q.o[ans[n]];if(!o)return;for(const id in o[1]){sc[id]+=o[1][id];why[id].push(o[0])}});
+ const facs=ans[Q.length-1]||['any'],known=['pc','sac','upec'];
+ const sel=facs.includes('any')?FACS.map(f=>f.id):facs;
+ const max=Math.max(...Object.values(sc),1);
+ const top=Object.keys(M).sort((a,b)=>sc[b]-sc[a]).slice(0,3);
+ const chip=(id,f)=>{const v=M[id].a[f.id];const nm=f.n.replace('Université ','');
+  if(!known.includes(f.id))return `<span class="chip">${nm} : à venir</span>`;
+  if(v==='u')return `<span class="chip w">${nm} : non confirmé</span>`;
+  if(v)return `<span class="chip y">${nm}${v>1?' · '+v+' places':''}</span>`;
+  return `<span class="chip">${nm} : non proposé</span>`};
+ const miss=top.filter(id=>sel.filter(f=>known.includes(f)).length&&!sel.some(f=>M[id].a[f]));
+ stage.innerHTML=`<div class="res">${top.map(id=>`<div class="m"><h3>${M[id].n}<span>${Math.round(sc[id]/max*100)} % de correspondance</span></h3>
+  ${why[id].length?`<ul>${why[id].map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+  <div class="chips">${FACS.filter(f=>sel.includes(f.id)).map(f=>chip(id,f)).join('')}</div></div>`).join('')}</div>
+  ${miss.length?`<div class="warn"><strong>Attention :</strong> ${miss.map(id=>M[id].n).join(', ')} n'est proposé dans aucune des facs choisies déjà publiées. Élargis ta liste de facs ou attends les mentions de Sorbonne U, SPN et UVSQ.</div>`:''}
+  <div class="check"><h3>Avant de valider sur Parcoursup</h3><ol>
+  <li>Vérifie la carte des formations le <strong>17 décembre</strong> : mentions et places par fac.</li>
+  <li>Choisis une mention où tu peux être dans le <strong>haut du classement</strong> : ta tranche passe avant ta note santé.</li>
+  <li>Choisis une discipline que tu es <strong>prêt à poursuivre en L2</strong> : c'est ton plan B.</li>
+  <li>Regarde les <strong>places par mention</strong> : une petite mention = peu d'élus.</li></ol></div>
+  <div class="row"><button class="ghost" id="redo">Refaire le quiz</button><button class="btn" id="seefacs">Voir les facs →</button></div>
+  <p class="small">Outil indicatif fondé sur les mentions publiées au 10/12/2026. Il ne remplace pas un échange avec le professeur principal ou un conseiller d'orientation.</p>`;
+ try{localStorage.setItem('lpsq',JSON.stringify(ans))}catch(e){}
+ $('#redo').onclick=()=>{ans=[];i=0;try{localStorage.removeItem('lpsq')}catch(e){};draw()};
+ $('#seefacs').onclick=()=>tab('facs');
+}
+const tab=t=>{document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t);scrollTo(0,0)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('#faclist').innerHTML=FACS.map(f=>{const ms=Object.keys(M).filter(id=>M[id].a[f.id]);
+ return `<div class="fac"><h3>${f.n}<span class="tag ${f.s}">${f.sl}</span></h3><div class="small">${f.info}</div>
+ ${ms.length?`<div class="lst">${ms.map(id=>{const v=M[id].a[f.id];return `<div class="li"><span>${M[id].n}</span>${f.id==='sac'?`<em><i style="width:${v/180*100}%"></i></em><small>${v}</small>`:`<em style="background:none">${v==='u'?'non confirmé':''}</em>`}</div>`}).join('')}</div>`:''}</div>`}).join('');
+draw();
+}
+</script>
+</body>
+</html>

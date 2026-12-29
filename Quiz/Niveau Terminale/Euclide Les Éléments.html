@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Éléments d'Euclide – Cours, quiz et flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe8da; --paper:#fffdf8; --ink:#2b2620; --muted:#756b5e; --line:#e2d8c6;
+  --accent:#8a3b12; --accent-soft:#f5e6d8; --blue:#24466e; --blue-soft:#e3ebf5;
+  --green:#2f7a4a; --green-soft:#e3f2e8; --gold:#c08a1e; --gold-soft:#f8eed6; --ko:#b33a2e; --ko-soft:#f8e2df;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#191714; --paper:#24211d; --ink:#efe8dc; --muted:#a89e90; --line:#3a352e;
+    --accent:#e0915f; --accent-soft:#3a2a1f; --blue:#9cc0ea; --blue-soft:#1f2a38;
+    --green:#6fc38f; --green-soft:#1f3327; --gold:#e3b24f; --gold-soft:#3a311d; --ko:#e8877c; --ko-soft:#3b2220; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{padding:16px 16px 4px;text-align:center}
+header h1{font-family:"Cormorant Garamond",serif;font-size:clamp(26px,4vw,38px);margin:0;color:var(--accent)}
+.sub{color:var(--muted);margin:2px 0 0;font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:center;gap:6px;padding:10px 8px;border-bottom:1px solid var(--line)}
+nav button{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 14px;border-radius:999px;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1040px;margin:0 auto;padding:16px 14px 50px}
+.view{display:none}.view.active{display:block}
+.btn{border:none;background:var(--accent);color:#fff;padding:11px 18px;border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn:disabled{opacity:.3;cursor:default}
+.count{color:var(--muted);font-size:13px}
+.progress{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:0 0 12px}
+.progress>div{height:100%;background:var(--accent);transition:width .3s}
+.wrap{max-width:720px;margin:0 auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px}
+h3.sec{font-family:"Cormorant Garamond",serif;font-size:28px;color:var(--blue);margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 16px;font-size:14px}
+
+/* ===== SLIDES ===== */
+.stage{container-type:inline-size;position:relative}
+.slide{display:none;aspect-ratio:16/9;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 10px 30px rgba(60,40,20,.12);padding:4.2cqw 5cqw;overflow:hidden;position:relative;animation:in .45s ease}
+.slide.on{display:flex;flex-direction:column}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slide .tag{font:700 1.25cqw Inter,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:.6cqw}
+.slide h2{font-family:"Cormorant Garamond",serif;font-size:4.2cqw;line-height:1.05;margin:0 0 2cqw;color:var(--blue)}
+.slide .body{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3.5cqw;align-items:center;min-height:0}
+.slide ul{margin:0;padding:0;list-style:none}
+.slide ul.two{display:grid;grid-template-columns:1fr 1fr;gap:0 3cqw}
+.slide li{font-size:1.85cqw;margin:0 0 1.3cqw;padding-left:2.6cqw;position:relative;line-height:1.35}
+.slide li::before{content:"";position:absolute;left:0;top:.7cqw;width:1.1cqw;height:1.1cqw;border-radius:50%;background:var(--accent)}
+.slide b{color:var(--accent)}
+.slide svg{width:100%;height:auto;max-height:100%;display:block}
+.slide .note{font-size:1.5cqw;color:var(--muted);margin-top:1cqw}
+.callout{background:var(--accent-soft);border-radius:1.2cqw;padding:1.4cqw 1.8cqw;font-size:1.7cqw;margin-top:1.4cqw}
+.slidenum{position:absolute;right:2cqw;bottom:1.4cqw;font-size:1.2cqw;color:var(--muted)}
+.title-slide{justify-content:center;align-items:center;text-align:center;background:
+  radial-gradient(circle at 20% 15%,var(--gold-soft),transparent 45%),radial-gradient(circle at 85% 90%,var(--accent-soft),transparent 45%),var(--paper)}
+.title-slide h2{font-size:7cqw;color:var(--accent);margin:1cqw 0}
+.title-slide p{font-size:2cqw;color:var(--muted);margin:0}
+.shelf{display:flex;gap:.7cqw;align-items:flex-end;justify-content:center;height:100%}
+.book{flex:1;border-radius:.5cqw .5cqw .2cqw .2cqw;display:flex;align-items:flex-start;justify-content:center;padding-top:.8cqw;color:#fff;font:700 1.3cqw Inter,sans-serif;box-shadow:inset -.4cqw 0 0 rgba(0,0,0,.15)}
+.legend{display:flex;gap:2cqw;justify-content:center;margin-top:1.2cqw;font-size:1.35cqw;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:1.2cqw;height:1.2cqw;border-radius:.3cqw;margin-right:.5cqw;vertical-align:-.15cqw;background:var(--c)}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;height:100%}
+.col{border-radius:1.4cqw;padding:1.8cqw;background:var(--c2);border-top:.6cqw solid var(--c)}
+.col h4{margin:0 0 .4cqw;font-size:1.9cqw;color:var(--c)}
+.col .rng{font-size:1.3cqw;color:var(--muted);margin-bottom:1cqw;font-weight:600}
+.col svg{height:7cqw;width:auto;margin:0 auto 1cqw}
+.col p{font-size:1.45cqw;margin:.5cqw 0;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;margin-top:1cqw}
+.stat{background:var(--gold-soft);border-radius:1.4cqw;padding:2cqw;text-align:center}
+.stat .n{font-family:"Cormorant Garamond",serif;font-size:6cqw;line-height:1;color:var(--accent);font-weight:700}
+.stat .l{font-size:1.55cqw;margin-top:.8cqw}
+.recap{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw}
+.rc{background:var(--blue-soft);border-radius:1.4cqw;padding:1.6cqw}
+.rc .i{font-size:3cqw}
+.rc p{font-size:1.55cqw;margin:.5cqw 0 0;line-height:1.35}
+/* geometries */
+.geo{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;flex:1;align-items:center}
+.geo .g{background:var(--c2);border-radius:1.4cqw;padding:1.6cqw;text-align:center;border-bottom:.5cqw solid var(--c)}
+.geo svg{height:11cqw;width:auto;margin:0 auto 1cqw}
+.geo h5{margin:0;font-size:1.9cqw;color:var(--c)}
+.geo p{margin:.3cqw 0 0;font-size:1.6cqw}
+/* flow */
+.flow{display:flex;align-items:center;justify-content:center;gap:1.5cqw;flex:1}
+.fbox{flex:1;max-width:22cqw;background:var(--c2);border:2px solid var(--c);border-radius:1.6cqw;padding:2cqw 1cqw;text-align:center}
+.fbox .glyph{font-size:4cqw;font-weight:700;color:var(--c);line-height:1.1}
+.fbox .lbl{font-size:2.1cqw;font-weight:700;margin-top:.6cqw}
+.fbox .sm{font-size:1.35cqw;color:var(--muted)}
+.farrow{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:1.3cqw}
+.farrow::after{content:"➜";font-size:4cqw;color:var(--accent);line-height:1}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqw;position:relative;align-content:start;margin-top:3cqw}
+.tl::before{content:"";position:absolute;left:2%;right:2%;top:3.7cqw;height:.6cqw;background:var(--line);border-radius:1cqw}
+.ev{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.ev .yr{font-weight:700;color:var(--c);font-size:2cqw;height:2.6cqw}
+.ev .dot{width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--c);margin:.3cqw 0 1.2cqw;border:.4cqw solid var(--paper);z-index:1}
+.ev .box{background:var(--c2);border-radius:1.2cqw;padding:1.2cqw;width:100%}
+.ev h5{margin:0;font-size:1.5cqw}
+.ev p{margin:.3cqw 0 0;font-size:1.25cqw;line-height:1.3}
+.ev em{display:block;font-style:normal;font-weight:700;color:var(--accent);font-size:1.25cqw;margin-top:.4cqw}
+.deckbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots button{width:10px;height:10px;border-radius:50%;border:none;background:var(--line);cursor:pointer;padding:0}
+.dots button.on{background:var(--accent);width:24px;border-radius:6px}
+.tip{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+
+/* ===== MOBILE ===== */
+@media (max-width:640px){
+  nav{gap:4px;padding:8px 4px}
+  nav button{padding:7px 10px;font-size:13px}
+  .slide{aspect-ratio:auto;min-height:74vh;padding:22px 18px 34px}
+  .slide .tag{font-size:11px;margin-bottom:4px}.slide h2{font-size:27px;margin-bottom:14px}
+  .slide .body{grid-template-columns:1fr;gap:16px;align-items:start}
+  .slide ul.two{grid-template-columns:1fr}
+  .slide li{font-size:16px;padding-left:20px;margin-bottom:9px}.slide li::before{width:9px;height:9px;top:7px}
+  .callout{font-size:15px;padding:12px 14px;border-radius:12px;margin-top:12px}
+  .slide .note{font-size:14px}
+  .legend{font-size:13px;gap:10px}.legend span::before{width:11px;height:11px;margin-right:5px}
+  .title-slide h2{font-size:44px}.title-slide p{font-size:16px}.title-slide svg{width:180px!important}
+  .shelf{height:150px!important;gap:3px}.book{font-size:10px;padding-top:4px}
+  .cols3,.recap,.stats{grid-template-columns:1fr;gap:10px}
+  .col{padding:14px;border-radius:12px;border-top-width:4px}.col h4{font-size:17px}.col p,.col .rng{font-size:14px}.col svg{height:44px}
+  .stat{padding:14px;border-radius:12px}.stat .n{font-size:42px}.stat .l{font-size:14px}
+  .rc{padding:12px;border-radius:12px;display:flex;gap:12px;align-items:center}.rc .i{font-size:26px}.rc p{font-size:15px;margin:0}
+  .slidenum{font-size:11px;right:14px;bottom:10px}
+  .geo{grid-template-columns:1fr;gap:10px;margin-top:8px}
+  .geo .g{display:flex;align-items:center;gap:14px;text-align:left;padding:10px 14px;border-radius:12px;border-bottom-width:0;border-left:5px solid var(--c)}
+  .geo svg{height:60px;margin:0;flex:0 0 auto}.geo h5{font-size:17px}.geo p{font-size:15px}
+  .flow{flex-direction:column;gap:4px;margin:6px 0}
+  .fbox{max-width:none;width:100%;display:grid;grid-template-columns:90px 1fr;align-items:center;text-align:left;padding:12px 14px;border-radius:12px}
+  .fbox .glyph{font-size:26px;grid-row:span 2}.fbox .lbl{font-size:18px;margin:0}.fbox .sm{font-size:13px}
+  .farrow{flex-direction:row;gap:8px;font-size:13px}.farrow::after{content:"⬇";font-size:22px}
+  .tl{grid-template-columns:1fr;gap:12px;padding-left:22px}
+  .tl::before{left:7px;right:auto;top:6px;bottom:6px;width:4px;height:auto}
+  .ev{display:grid;grid-template-columns:1fr;text-align:left;align-items:start}
+  .ev .dot{position:absolute;left:-22px;top:4px;width:16px;height:16px;margin:0;border-width:3px}
+  .ev .yr{font-size:17px;height:auto}
+  .ev .box{padding:10px 12px;border-radius:10px;margin-top:4px}
+  .ev h5{font-size:16px}.ev p,.ev em{font-size:14px}
+}
+
+/* ===== JEUX ===== */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mode{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-2px);border-color:var(--accent)}
+.mode .e{font-size:30px}.mode h4{margin:6px 0 2px;font-size:16px}.mode p{margin:0;font-size:13px;color:var(--muted)}
+.mode.big{grid-column:1/-1;background:var(--accent);color:#fff;border-color:var(--accent)}
+.mode.big p{color:#fbe6d6}
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.hud .xp{color:var(--gold)}.hud .streak{color:var(--accent)}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--blue-soft);color:var(--blue);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.q-prompt{font-size:19px;font-weight:600;margin-bottom:16px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:13px 15px;border-radius:12px;margin-bottom:9px;font:15px Inter,sans-serif;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok,.slot.ok,.it.ok{background:var(--green-soft)!important;border-color:var(--green)!important}
+.opt.ko,.slot.ko,.it.ko{background:var(--ko-soft)!important;border-color:var(--ko)!important}
+.opt:disabled{cursor:default}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf .opt{text-align:center;font-size:18px;font-weight:700;padding:18px}
+.cloze{font-size:18px;line-height:2.3;margin-bottom:16px}
+.slot{display:inline-block;min-width:90px;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:8px 8px 0 0;padding:0 10px;margin:0 3px;text-align:center;cursor:pointer;line-height:1.7;font-weight:600;border:1.5px dashed var(--accent)}
+.slot.filled{border-style:solid}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chipw{border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:8px 14px;font:600 15px Inter,sans-serif;cursor:pointer}
+.chipw.used{opacity:.25;pointer-events:none}
+.list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.it{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:11px 13px;cursor:pointer;font-size:15px;text-align:left;color:var(--ink);font-family:inherit}
+.it .num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.it.sel .num{background:var(--accent);color:#fff}
+.it .yr{margin-left:auto;font-size:12px;color:var(--muted)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.match .it{justify-content:center;text-align:center;min-height:54px}
+.match .it.pick{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.match .it.paired{color:#fff;border-color:transparent}
+.fb{display:none;margin-top:12px;padding:13px 15px;border-radius:12px;font-size:15px}
+.fb.good{display:block;background:var(--green-soft)}.fb.bad{display:block;background:var(--ko-soft)}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.end{text-align:center;padding:10px}
+.end .stars{font-size:46px;letter-spacing:6px}
+.end .big{font-family:"Cormorant Garamond",serif;font-size:60px;color:var(--accent);line-height:1}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:50;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ===== FLASHCARDS ===== */
+.plan{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:10px 0 4px}
+.jd{flex:0 0 auto;min-width:72px;text-align:center;border-radius:12px;padding:8px 6px;background:var(--paper);border:1.5px solid var(--line);font-size:12px}
+.jd b{display:block;font-size:17px;color:var(--blue)}
+.jd.today{border-color:var(--accent);background:var(--accent-soft)}
+.jd.done{background:var(--green-soft);border-color:var(--green)}
+.jd.done b::after{content:" ✓";color:var(--green)}
+.jd.late{border-color:var(--ko)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi .n{font-size:24px;font-weight:700}.kpi .l{font-size:12px;color:var(--muted)}
+.anki{background:var(--paper);border:1px solid var(--line);border-radius:18px;min-height:260px;padding:26px 22px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.anki .q{font-size:21px;font-weight:600;line-height:1.35}
+.anki .a{display:none;border-top:1px dashed var(--line);margin-top:18px;padding-top:18px}
+.anki .a .main{font-size:20px;font-weight:700;color:var(--accent)}
+.anki .a .ex{font-size:14px;color:var(--muted);margin-top:8px}
+.anki.shown .a{display:block}
+.box-lvl{font-size:12px;color:var(--muted);margin-bottom:12px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.rate button{border:none;border-radius:12px;padding:10px 4px;font:700 14px Inter,sans-serif;cursor:pointer;color:#fff}
+.rate button small{display:block;font-weight:500;font-size:11px;opacity:.9;margin-top:2px}
+.r0{background:var(--ko)}.r1{background:var(--gold)}.r2{background:var(--green)}.r3{background:var(--blue)}
+@media (prefers-color-scheme: dark){.rate button{color:#1b1916}}
+.reveal{width:100%;margin-top:12px;padding:15px}
+.seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:6px}
+.seg button{border:none;background:none;padding:7px 14px;border-radius:999px;font:600 13px Inter,sans-serif;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+.info{font-size:13px;color:var(--muted);background:var(--blue-soft);border-radius:12px;padding:10px 12px;margin-top:10px}
+
+/* ===== FEUILLE BLANCHE ===== */
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.topics button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.topics button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.topics button .last{font-weight:500;font-size:11px;opacity:.75;margin-left:4px}
+textarea{width:100%;min-height:220px;border:1.5px solid var(--line);border-radius:14px;padding:14px;font:16px/1.6 Inter,sans-serif;background:var(--paper);color:var(--ink);resize:vertical;
+  background-image:repeating-linear-gradient(transparent,transparent 25px,var(--line) 26px);background-attachment:local;line-height:26px}
+textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line);margin-bottom:8px;cursor:pointer;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--green);margin-top:2px;flex:0 0 auto}
+.check.got{background:var(--green-soft);border-color:var(--green)}
+.check .auto{font-size:11px;color:var(--green);font-weight:700;margin-left:6px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--blue)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+.btn.auto{position:relative;overflow:hidden}
+.btn.auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:0;background:rgba(255,255,255,.75);animation:fillw var(--d) linear forwards}
+@keyframes fillw{to{width:100%}}
+.pause{display:block;margin:8px 0 0 auto;background:none;border:none;color:var(--muted);font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline}
+.cd{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(239,232,218,.92);backdrop-filter:blur(3px)}
+@media (prefers-color-scheme:dark){.cd{background:rgba(25,23,20,.92)}}
+.cd .n{font-family:"Cormorant Garamond",serif;font-size:130px;font-weight:700;color:var(--accent);line-height:1;animation:cdp .9s ease}
+.cd .s{font-weight:700;color:var(--muted)}
+@keyframes cdp{0%{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}100%{opacity:.85}}
+.anki{cursor:pointer}
+.autonote{text-align:center;font-size:13px;color:var(--muted);margin-top:1cqw}
+</style>
+</head>
+<body>
+<header>
+  <h1>Les Éléments d'Euclide</h1>
+  <p class="sub">Histoire des sciences · Terminale — cours, jeux et révisions</p>
+</header>
+<nav>
+  <button data-v="lecture" class="active">📖 Cours</button>
+  <button data-v="jeux">🎮 Jeux</button>
+  <button data-v="cards">🧠 Cartes</button>
+  <button data-v="blank">📝 Feuille</button>
+</nav>
+
+<main>
+<!-- ================= COURS ================= -->
+<section id="lecture" class="view active">
+<div class="stage" id="stage">
+<!-- 1 TITRE -->
+<div class="slide title-slide">
+  <svg viewBox="0 0 300 150" style="width:28cqw;max-width:260px">
+    <circle cx="150" cy="80" r="55" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 4"/>
+    <polygon points="150,25 102,108 198,108" fill="var(--gold-soft)" stroke="var(--accent)" stroke-width="3"/>
+    <line x1="150" y1="25" x2="150" y2="108" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="150" cy="80" r="3" fill="var(--blue)"/>
+    <g stroke="var(--ink)" stroke-width="3" stroke-linecap="round"><line x1="240" y1="20" x2="222" y2="110"/><line x1="240" y1="20" x2="262" y2="108"/></g>
+    <circle cx="240" cy="20" r="5" fill="var(--ink)"/>
+  </svg>
+  <div class="tag" style="margin-top:2cqw">Histoire des sciences</div>
+  <h2>Les Éléments<br>d'Euclide</h2>
+  <p>Le livre qui a fondé les mathématiques</p>
+</div>
+
+<!-- 2 QUI -->
+<div class="slide">
+  <div class="tag">01 · L'auteur</div>
+  <h2>Qui était Euclide ?</h2>
+  <div class="body">
+    <ul>
+      <li>Né vers <b>320 av. J.-C.</b></li>
+      <li>On ne sait <b>presque rien</b> de sa vie.</li>
+      <li>Formé à l'<b>Académie de Platon</b>, à Athènes.</li>
+      <li>Vit à <b>Alexandrie</b> (Égypte), ville fondée par <b>Alexandre le Grand</b> en 331 av. J.-C.</li>
+      <li>Y dirige une équipe de mathématiciens : l'<b>École d'Alexandrie</b>.</li>
+    </ul>
+    <svg viewBox="0 0 400 300" aria-label="Carte simplifiée Athènes vers Alexandrie">
+      <rect x="0" y="0" width="400" height="300" rx="18" fill="var(--blue-soft)"/>
+      <path d="M0,60 C60,40 90,70 130,55 C150,48 160,90 175,110 C185,80 210,60 250,70 C300,60 340,40 400,50 L400,0 L0,0Z" fill="var(--gold-soft)" stroke="var(--gold)" stroke-width="1.5"/>
+      <path d="M0,300 L0,250 C80,240 150,255 220,245 C260,240 300,250 330,238 C360,230 380,220 400,215 L400,300Z" fill="var(--gold-soft)" stroke="var(--gold)" stroke-width="1.5"/>
+      <text x="200" y="165" text-anchor="middle" font-size="13" fill="var(--blue)" font-style="italic" opacity=".7">Mer Méditerranée</text>
+      <path d="M170,95 Q230,150 300,232" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-dasharray="8 6"/>
+      <polygon points="300,232 286,226 296,216" fill="var(--accent)"/>
+      <circle cx="170" cy="92" r="8" fill="var(--accent)"/><circle cx="305" cy="238" r="8" fill="var(--accent)"/>
+      <rect x="92" y="72" width="70" height="22" rx="6" fill="var(--paper)"/><text x="127" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Athènes</text>
+      <rect x="230" y="256" width="100" height="22" rx="6" fill="var(--paper)"/><text x="280" y="272" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Alexandrie</text>
+      <text x="245" y="140" font-size="12" fill="var(--accent)" font-weight="600">études → travail</text>
+    </svg>
+  </div>
+</div>
+
+<!-- 3 OEUVRE / 13 LIVRES -->
+<div class="slide">
+  <div class="tag">02 · L'œuvre</div>
+  <h2>Une encyclopédie en 13 livres</h2>
+  <div class="body">
+    <div>
+      <ul>
+        <li>Rédigée vers <b>300 av. J.-C.</b></li>
+        <li>Figures, polygones, proportions, nombres, espace.</li>
+        <li><b>2 livres de plus</b> (14 et 15) : apocryphes, perdus puis reconstitués.</li>
+      </ul>
+      <div class="callout">La plupart des théorèmes sont <b>plus anciens</b> qu'Euclide : son génie est de les <b>organiser et démontrer</b>.</div>
+    </div>
+    <div style="height:100%;display:flex;flex-direction:column;justify-content:center">
+      <div class="shelf" id="shelf" style="height:22cqw"></div>
+      <div class="legend">
+        <span style="--c:var(--blue)">Plan (I–IV)</span>
+        <span style="--c:var(--accent)">Nombres (V–X)</span>
+        <span style="--c:var(--green)">Espace (XI–XIII)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 DEMONSTRATIONS -->
+<div class="slide">
+  <div class="tag">03 · La révolution</div>
+  <h2>Les premières démonstrations</h2>
+  <div class="body">
+    <svg viewBox="0 0 420 280" aria-label="Pythagore et Thalès">
+      <!-- Pythagore -->
+      <g transform="translate(20,20)">
+        <rect x="60" y="120" width="80" height="80" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/>
+        <rect x="140" y="60" width="60" height="60" fill="var(--gold-soft)" stroke="var(--gold)" stroke-width="2"/>
+        <polygon points="60,120 140,120 140,60" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>
+        <polygon points="60,120 140,60 80,-20 0,40" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <rect x="130" y="110" width="10" height="10" fill="none" stroke="var(--ink)"/>
+        <text x="100" y="168" text-anchor="middle" font-size="18" font-weight="700" fill="var(--blue)">a²</text>
+        <text x="170" y="96" text-anchor="middle" font-size="18" font-weight="700" fill="var(--gold)">b²</text>
+        <text x="70" y="55" text-anchor="middle" font-size="18" font-weight="700" fill="var(--accent)">c²</text>
+        <text x="100" y="235" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Pythagore</text>
+        <text x="100" y="254" text-anchor="middle" font-size="13" fill="var(--muted)">a² + b² = c²</text>
+      </g>
+      <!-- Thalès -->
+      <g transform="translate(250,40)">
+        <line x1="0" y1="0" x2="150" y2="180" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="0" y1="0" x2="20" y2="180" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="10" y1="90" x2="75" y2="90" stroke="var(--green)" stroke-width="3"/>
+        <line x1="20" y1="180" x2="150" y2="180" stroke="var(--green)" stroke-width="3"/>
+        <circle cx="0" cy="0" r="4" fill="var(--ink)"/>
+        <text x="75" y="215" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Thalès</text>
+        <text x="75" y="234" text-anchor="middle" font-size="13" fill="var(--muted)">parallèles → proportions</text>
+      </g>
+    </svg>
+    <div>
+      <ul>
+        <li>Euclide pose des <b>définitions rigoureuses</b>.</li>
+        <li>Il <b>démontre</b> les théorèmes de ses prédécesseurs : <b>Thalès</b> de Milet et <b>Pythagore</b> de Samos.</li>
+        <li>Parmi les <b>premières démonstrations</b> de l'humanité.</li>
+      </ul>
+      <div class="callout">Chaque démonstration finit par <b>« Ce qu'il fallait démontrer »</b> : le fameux <b>C.Q.F.D.</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 AXIOMES -->
+<div class="slide">
+  <div class="tag">04 · Les fondations</div>
+  <h2>5 axiomes… et une révolution au XIXᵉ siècle</h2>
+  <ul class="two">
+    <li>Les <b>5 axiomes</b> sont les bases admises : on ne peut <b>pas les démontrer</b>.</li>
+    <li>Au <b>XIXᵉ s.</b>, on en change un → <b>géométries non euclidiennes</b>, utiles pour la <b>relativité</b>.</li>
+  </ul>
+  <div class="geo">
+    <div class="g" style="--c:var(--blue);--c2:var(--blue-soft)">
+      <svg viewBox="0 0 120 90"><rect x="5" y="5" width="110" height="80" rx="8" fill="var(--c2)"/><polygon points="25,72 95,72 60,18" fill="var(--paper)" stroke="var(--c)" stroke-width="3.5"/></svg>
+      <div><h5>Plane (Euclide)</h5><p>Somme des angles <b>= 180°</b></p></div>
+    </div>
+    <div class="g" style="--c:var(--accent);--c2:var(--accent-soft)">
+      <svg viewBox="0 0 120 90"><path d="M5,10 Q60,50 115,10 L115,82 Q60,42 5,82Z" fill="var(--c2)"/><path d="M25,70 Q60,52 95,70 Q72,55 60,16 Q48,55 25,70Z" fill="var(--paper)" stroke="var(--c)" stroke-width="3.5"/></svg>
+      <div><h5>Hyperbolique</h5><p>Somme des angles <b>&lt; 180°</b></p></div>
+    </div>
+    <div class="g" style="--c:var(--green);--c2:var(--green-soft)">
+      <svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="40" fill="var(--c2)" stroke="var(--c)" stroke-width="1.5"/><path d="M33,62 Q60,74 87,62 Q82,36 60,12 Q38,36 33,62Z" fill="var(--paper)" stroke="var(--c)" stroke-width="3.5"/></svg>
+      <div><h5>Sphérique</h5><p>Somme des angles <b>&gt; 180°</b></p></div>
+    </div>
+  </div>
+</div>
+
+<!-- 6 TRANSMISSION -->
+<div class="slide">
+  <div class="tag">05 · Un voyage de 2 000 ans</div>
+  <h2>Comment le texte est arrivé jusqu'à nous</h2>
+  <div class="flow">
+    <div class="fbox" style="--c:var(--blue);--c2:var(--blue-soft)"><div class="glyph">Α Β Γ</div><div class="lbl">Grec</div><div class="sm">Alexandrie, −300</div></div>
+    <div class="farrow"><span>via Byzance</span></div>
+    <div class="fbox" style="--c:var(--gold);--c2:var(--gold-soft)"><div class="glyph">ا ب ج</div><div class="lbl">Arabe</div><div class="sm">traduction</div></div>
+    <div class="farrow"><span>traduction</span></div>
+    <div class="fbox" style="--c:var(--accent);--c2:var(--accent-soft)"><div class="glyph">A B C</div><div class="lbl">Latin</div><div class="sm">Europe</div></div>
+  </div>
+  <p class="note" style="text-align:center">Aucun original ne subsiste : le texte est <b>reconstitué</b> en comparant toutes les traductions.</p>
+  <div class="callout" style="text-align:center">Pas de symboles (=, ⇔, vecteurs) : les démonstrations sont <b>entièrement rédigées en phrases</b>, d'où leur difficulté.</div>
+</div>
+
+<!-- 7 MANUSCRITS TIMELINE -->
+<div class="slide">
+  <div class="tag">06 · Les traces</div>
+  <h2>Les plus anciens manuscrits</h2>
+  <p class="note" style="margin:0 0 1.5cqw">Tous les originaux sont tombés en poussière : il ne reste que des <b>copies</b>.</p>
+  <div class="tl">
+    <div class="ev" style="--c:var(--blue);--c2:var(--blue-soft)"><div class="yr">−300</div><div class="dot"></div><div class="box"><h5>Rédaction</h5><p>à Alexandrie</p></div></div>
+    <div class="ev" style="--c:var(--gold);--c2:var(--gold-soft)"><div class="yr">an 100</div><div class="dot"></div><div class="box"><h5>Papyrus d'Oxyrhynque</h5><p>Égypte, trouvé en 1896 · livre II, prop. 5</p><em>+ vieux fragment</em></div></div>
+    <div class="ev" style="--c:var(--accent);--c2:var(--accent-soft)"><div class="yr">888</div><div class="dot"></div><div class="box"><h5>Parchemin d'Oxford</h5><p>Bodléienne · copié à Constantinople</p><em>+ vieux complet</em></div></div>
+    <div class="ev" style="--c:var(--green);--c2:var(--green-soft)"><div class="yr">≈ 1000</div><div class="dot"></div><div class="box"><h5>Codex du Vatican</h5><p>avec une preuve de Pythagore</p></div></div>
+    <div class="ev" style="--c:var(--muted);--c2:var(--line)"><div class="yr">2004</div><div class="dot"></div><div class="box"><h5>1ʳᵉ photo</h5><p>du parchemin de 888</p></div></div>
+  </div>
+</div>
+
+<!-- 8 CONTENU 13 LIVRES -->
+<div class="slide">
+  <div class="tag">07 · Le contenu</div>
+  <h2>Que contiennent les 13 livres ?</h2>
+  <div class="cols3">
+    <div class="col" style="--c:var(--blue);--c2:var(--blue-soft)">
+      <h4>Géométrie plane</h4><div class="rng">Livres I à IV</div>
+      <svg viewBox="0 0 120 70"><circle cx="45" cy="35" r="30" fill="none" stroke="var(--blue)" stroke-width="3"/><polygon points="45,5 19,50 71,50" fill="none" stroke="var(--blue)" stroke-width="3"/><line x1="75" y1="5" x2="75" y2="65" stroke="var(--blue)" stroke-width="3"/></svg>
+      <p><b>I</b> · Pythagore, triangles, parallèles</p>
+      <p><b>II</b> · « algèbre géométrique »</p>
+      <p><b>III</b> · cercle, tangente, angle inscrit</p>
+      <p><b>IV</b> · polygones dans le cercle</p>
+    </div>
+    <div class="col" style="--c:var(--accent);--c2:var(--accent-soft)">
+      <h4>Proportions & nombres</h4><div class="rng">Livres V à X</div>
+      <svg viewBox="0 0 120 70"><text x="60" y="45" text-anchor="middle" font-size="30" font-weight="700" fill="var(--accent)" font-family="Inter">2 3 5 7…</text></svg>
+      <p><b>VI</b> · Thalès, figures semblables</p>
+      <p><b>VII</b> · nombres premiers, PGCD, PPCM</p>
+      <p><b>IX</b> · infinité des nombres premiers</p>
+      <p><b>X</b> · √2 et méthode d'<b>exhaustion</b> (→ intégration)</p>
+    </div>
+    <div class="col" style="--c:var(--green);--c2:var(--green-soft)">
+      <h4>Géométrie dans l'espace</h4><div class="rng">Livres XI à XIII</div>
+      <svg viewBox="0 0 120 70"><polygon points="60,4 100,30 60,66 20,30" fill="none" stroke="var(--green)" stroke-width="3"/><line x1="20" y1="30" x2="100" y2="30" stroke="var(--green)" stroke-width="2" stroke-dasharray="3 3"/><line x1="60" y1="4" x2="60" y2="66" stroke="var(--green)" stroke-width="2"/><line x1="60" y1="4" x2="75" y2="38" stroke="var(--green)" stroke-width="2"/><line x1="75" y1="38" x2="60" y2="66" stroke="var(--green)" stroke-width="2"/></svg>
+      <p><b>XI</b> · volumes, parallélisme</p>
+      <p><b>XII</b> · cône, pyramide, cylindre, sphère</p>
+      <p><b>XIII</b> · les <b>5 polyèdres réguliers</b>, section dorée</p>
+    </div>
+  </div>
+</div>
+
+<!-- 9 SUCCES -->
+<div class="slide">
+  <div class="tag">08 · La postérité</div>
+  <h2>Un best-seller de 2 000 ans</h2>
+  <div class="stats">
+    <div class="stat"><div class="n">1482</div><div class="l">1ʳᵉ édition imprimée, à <b>Venise</b></div></div>
+    <div class="stat"><div class="n">+1000</div><div class="l">éditions : seule la <b>Bible</b> fait mieux</div></div>
+    <div class="stat"><div class="n">2000</div><div class="l">ans d'enseignement à l'université</div></div>
+  </div>
+  <div class="callout" style="margin-top:2.5cqw">Influence fondamentale sur la <b>logique</b> et la <b>science occidentale</b>. « <b>Quarrer</b> » une surface (construire un carré de même aire) = en mesurer l'aire.</div>
+</div>
+
+<!-- 10 RECAP -->
+<div class="slide">
+  <div class="tag">À retenir</div>
+  <h2>L'essentiel en 6 points</h2>
+  <div class="recap">
+    <div class="rc"><div class="i">👤</div><p><b>Euclide</b>, ≈ 320 av. J.-C., Athènes → <b>Alexandrie</b></p></div>
+    <div class="rc"><div class="i">📚</div><p><b>13 livres</b>, rédigés vers <b>300 av. J.-C.</b></p></div>
+    <div class="rc"><div class="i">✍️</div><p>Définitions rigoureuses + <b>démonstrations</b> (C.Q.F.D.)</p></div>
+    <div class="rc"><div class="i">🧱</div><p><b>5 axiomes</b> → géométries non euclidiennes au XIXᵉ s.</p></div>
+    <div class="rc"><div class="i">🔁</div><p>Grec → <b>arabe</b> → <b>latin</b></p></div>
+    <div class="rc"><div class="i">📜</div><p>Papyrus <b>an 100</b> · parchemin complet <b>888</b></p></div>
+  </div>
+  <div style="text-align:center;margin-top:2cqw"><button class="btn" onclick="show('jeux')">Passer aux jeux →</button></div>
+</div>
+
+
+</div><!-- /stage -->
+<div class="deckbar">
+  <button class="btn ghost" id="prev">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="next">→</button>
+</div>
+<div class="tip">Flèches ← → du clavier ou glisser du doigt · <span id="sc"></span></div>
+</section>
+
+<!-- ================= JEUX ================= -->
+<section id="jeux" class="view">
+  <div class="wrap" id="jeuxBox"></div>
+</section>
+
+<!-- ================= CARTES (ANKI + METHODE DES J) ================= -->
+<section id="cards" class="view">
+  <div class="wrap" id="cardsBox"></div>
+</section>
+
+<!-- ================= FEUILLE BLANCHE ================= -->
+<section id="blank" class="view">
+  <div class="wrap" id="blankBox"></div>
+</section>
+</main>
+<footer>D'après le diaporama « Les Éléments (d'Euclide) » — Term · Histoire des Sciences<br>Ta progression est enregistrée dans ce navigateur, sur cet appareil.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let AT=null;
+function stopAuto(){clearTimeout(AT);AT=null}
+function autoGo(btn,ms,fn,pauseHost){stopAuto();if(!btn)return;btn.classList.add("auto");btn.style.setProperty("--d",ms+"ms");
+  const go=()=>{stopAuto();fn()};btn.onclick=go;AT=setTimeout(go,ms);
+  if(pauseHost){const p=document.createElement("button");p.className="pause";p.textContent="⏸ Pause";p.onclick=()=>{stopAuto();btn.classList.remove("auto");p.remove()};pauseHost.appendChild(p)}}
+function countdown(fn){const o=document.createElement("div");o.className="cd";document.body.appendChild(o);let n=3;
+  const step=()=>{if(n===0){o.innerHTML='<div class="n">Go !</div>';setTimeout(()=>{o.remove();fn()},500);return}
+    o.innerHTML=`<div class="n">${n}</div><div class="s">Prépare-toi…</div>`;n--;setTimeout(step,750)};step()}
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem("euc_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem("euc_"+k,JSON.stringify(v))}catch(e){}}};
+const DAY=864e5;
+const iso=d=>{const x=new Date(d);x.setHours(12,0,0,0);return x.toISOString().slice(0,10)};
+const today=()=>iso(Date.now());
+const addDays=(s,n)=>iso(new Date(s+"T12:00:00").getTime()+n*DAY);
+const fmt=s=>new Date(s+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+const diffDays=(a,b)=>Math.round((new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/DAY);
+
+/* ================= NAV ================= */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){
+  stopAuto();
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id===v));
+  if(v==="jeux"&&!G.active)menu();
+  if(v==="cards")cardsHome();
+  if(v==="blank")blankHome();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= COURS ================= */
+const roman=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","14","15"];
+$("shelf").innerHTML=roman.map((r,i)=>{
+  const c=i<4?"var(--blue)":i<10?"var(--accent)":i<13?"var(--green)":"transparent";
+  const h=[88,80,94,84,78,92,86,82,96,90,84,92,88,70,74][i];
+  const style=i<13?`background:${c}`:`border:2px dashed var(--muted);color:var(--muted)`;
+  return `<div class="book" style="${style};height:${h}%">${r}</div>`;
+}).join("");
+const slides=[...document.querySelectorAll(".slide")];
+let si=0;
+slides.forEach((s,i)=>{const n=document.createElement("div");n.className="slidenum";n.textContent=`${i+1} / ${slides.length}`;s.appendChild(n)});
+$("dots").innerHTML=slides.map((_,i)=>`<button aria-label="Diapo ${i+1}" data-i="${i}"></button>`).join("");
+$("dots").querySelectorAll("button").forEach(b=>b.onclick=()=>go(+b.dataset.i));
+function go(i){
+  stopAuto();
+  si=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle("on",k===si));
+  $("dots").querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",k===si));
+  $("prev").disabled=si===0; $("next").disabled=si===slides.length-1;
+  $("sc").textContent=`Diapo ${si+1} / ${slides.length}`;
+  if(si===slides.length-1){const b=slides[si].querySelector(".btn");if(b){const host=b.parentNode;host.querySelectorAll(".pause").forEach(x=>x.remove());
+    autoGo(b,10000,()=>{show("jeux");countdown(()=>start("mix"))},host)}}
+}
+$("prev").onclick=()=>{go(si-1);scrollStage()}; $("next").onclick=()=>{go(si+1);scrollStage()};
+function scrollStage(){if(window.innerWidth<=640)$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
+let tx=null,ty=null;
+$("stage").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$("stage").addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(si+(dx<0?1:-1));tx=null});
+go(0);
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="TEXTAREA")return;
+  if($("lecture").classList.contains("active")){if(e.key==="ArrowRight")go(si+1);if(e.key==="ArrowLeft")go(si-1)}
+  if($("cards").classList.contains("active")&&A.cur!==null){
+    if(e.key===" "&&!A.shown){e.preventDefault();revealCard()}
+    else if(A.shown&&["1","2","3","4"].includes(e.key))rate(+e.key-1);
+  }
+});
+
+/* ================= DONNÉES JEUX ================= */
+const MCQ=[
+ {q:"Dans quelle ville Euclide a-t-il vécu et dirigé une équipe de mathématiciens ?",o:["Athènes","Alexandrie","Rome","Constantinople"],a:1,e:"Formé à l'Académie de Platon (Athènes), il vit ensuite à Alexandrie, fondée par Alexandre le Grand."},
+ {q:"Combien de livres originaux composent les Éléments ?",o:["10","13","15","20"],a:1,e:"13 livres. Les livres 14 et 15 sont apocryphes."},
+ {q:"Quel est l'apport majeur d'Euclide ?",o:["L'invention du signe égal","Des définitions rigoureuses et les premières démonstrations","La découverte de π","L'invention de l'algèbre"],a:1,e:"Il démontre les théorèmes de ses prédécesseurs, dont Thalès et Pythagore."},
+ {q:"Dans une géométrie sphérique, la somme des angles d'un triangle est…",o:["égale à 180°","inférieure à 180°","supérieure à 180°","toujours 90°"],a:2,e:"Plane = 180°, hyperbolique < 180°, sphérique > 180°."},
+ {q:"Quelle méthode du livre X préfigure l'intégration ?",o:["La méthode d'exhaustion","La récurrence","Le raisonnement par l'absurde","Les moindres carrés"],a:0,e:"La méthode d'exhaustion, réutilisée au livre XII pour les aires et volumes."},
+ {q:"Où est conservé le plus ancien exemplaire complet (parchemin de 888) ?",o:["Au Vatican","À la BnF","À la Bodléienne d'Oxford","À l'Université de Pennsylvanie"],a:2,e:"Copié à Constantinople, photographié pour la première fois en 2004."},
+ {q:"Quel livre a connu plus d'éditions que les Éléments ?",o:["L'Iliade","La Bible","Le Coran","Aucun"],a:1,e:"Plus de 1 000 éditions : seule la Bible fait mieux."},
+ {q:"Que signifie « quarrer » une surface ?",o:["La découper en carrés","Construire un carré de même aire, donc mesurer son aire","La tracer à l'équerre","La multiplier par 4"],a:1,e:"Construire un carré de même aire revient à mesurer l'aire."}
+];
+const TF=[
+ {q:"Euclide est né vers 320 av. J.-C.",a:true,e:"Oui, vers 320 av. J.-C."},
+ {q:"On connaît très bien la vie d'Euclide.",a:false,e:"Faux : on ne sait presque rien de sa vie."},
+ {q:"Les 5 axiomes d'Euclide ont été démontrés au XIXᵉ siècle.",a:false,e:"Faux : un axiome ne se démontre pas. Au XIXᵉ s., on en a modifié un."},
+ {q:"Les Éléments furent l'un des premiers livres imprimés, à Venise en 1482.",a:true,e:"Vrai."},
+ {q:"Le papyrus d'Oxyrhynque contient l'intégralité des Éléments.",a:false,e:"Faux : c'est un fragment (livre II, proposition 5)."},
+ {q:"Les démonstrations d'Euclide utilisent le signe « = ».",a:false,e:"Faux : tout est rédigé en phrases, sans symboles."},
+ {q:"Le théorème de Pythagore figure dans le livre I.",a:true,e:"Vrai : le livre I pose les bases de la géométrie plane."},
+ {q:"Le livre IX démontre qu'il existe une infinité de nombres premiers.",a:true,e:"Vrai."},
+ {q:"Les livres 14 et 15 sont considérés comme écrits par Euclide.",a:false,e:"Faux : ils sont apocryphes."},
+ {q:"Le texte des Éléments est passé du grec à l'arabe, puis au latin.",a:true,e:"Vrai, via l'Empire byzantin."},
+ {q:"Euclide a inventé le théorème de Thalès.",a:false,e:"Faux : il a démontré les théorèmes de ses prédécesseurs, comme Thalès."},
+ {q:"Les géométries non euclidiennes ont servi à la théorie de la relativité.",a:true,e:"Vrai, un siècle plus tard."}
+];
+const CLOZE=[
+ {t:"Euclide a étudié à l'___ de Platon, à Athènes, puis a vécu à ___ en Égypte.",a:["Académie","Alexandrie"],x:["Lycée","Rome"]},
+ {t:"Les Éléments sont rédigés vers ___ av. J.-C. et comptent ___ livres.",a:["300","13"],x:["600","15"]},
+ {t:"Le texte passe du grec à l'___, puis au ___.",a:["arabe","latin"],x:["hébreu","français"]},
+ {t:"Le livre VII traite des nombres ___, du PGCD et du ___.",a:["premiers","PPCM"],x:["pairs","cosinus"]},
+ {t:"En modifiant un des ___ axiomes, on fonde au XIXᵉ siècle les géométries non ___.",a:["5","euclidiennes"],x:["3","planes"]},
+ {t:"Le plus ancien exemplaire complet est un parchemin de ___, conservé à ___.",a:["888","Oxford"],x:["1482","Venise"]},
+ {t:"La méthode d'___ du livre X préfigure l'___.",a:["exhaustion","intégration"],x:["récurrence","algèbre"]},
+ {t:"Chaque démonstration se termine par « Ce qu'il fallait ___ », abrégé en ___.",a:["démontrer","C.Q.F.D."],x:["prouver","Q.E.F."]}
+];
+const ORDER=[
+ {q:"Remets ces documents dans l'ordre chronologique",items:[["Rédaction des Éléments","−300"],["Papyrus d'Oxyrhynque","100"],["Parchemin d'Oxford","888"],["Codex du Vatican","≈1000"],["1ʳᵉ édition imprimée, Venise","1482"],["1ʳᵉ photo du parchemin","2004"]]},
+ {q:"Remets le voyage du texte dans l'ordre",items:[["Rédaction en grec à Alexandrie"],["Transmis par l'Empire byzantin"],["Traduit en arabe"],["Traduit en latin"],["Imprimé à Venise"]]},
+ {q:"Remets la vie d'Euclide dans l'ordre",items:[["Naissance (≈ 320 av. J.-C.)"],["Études à l'Académie de Platon"],["Installation à Alexandrie"],["Rédaction des Éléments (≈ 300 av. J.-C.)"]]}
+];
+const MATCH=[
+ {q:"Associe chaque livre à son contenu",p:[["Livre I","Pythagore"],["Livre III","Cercle, tangente"],["Livre VI","Thalès"],["Livre VII","PGCD, nombres premiers"],["Livre X","√2, exhaustion"],["Livre XIII","5 polyèdres réguliers"]]},
+ {q:"Associe chaque date à son événement",p:[["≈ 320 av. J.-C.","Naissance d'Euclide"],["≈ 300 av. J.-C.","Rédaction"],["888","Parchemin complet"],["1482","Imprimé à Venise"],["2004","1ʳᵉ photo du parchemin"]]},
+ {q:"Associe chaque lieu à son rôle",p:[["Athènes","Académie de Platon"],["Alexandrie","Euclide y travaille"],["Oxford","Parchemin de 888"],["Oxyrhynque","Papyrus de l'an 100"],["Venise","1ʳᵉ impression"]]},
+ {q:"Associe chaque géométrie à sa somme d'angles",p:[["Plane","= 180°"],["Hyperbolique","< 180°"],["Sphérique","> 180°"]]}
+];
+
+/* ================= MOTEUR DE JEU ================= */
+const G={active:false,list:[],i:0,xp:0,streak:0,best:0,good:0,mode:""};
+const COLORS=["#2f7a4a","#24466e","#8a3b12","#c08a1e","#7a3d8a","#2a7f86"];
+function menu(){
+  G.active=false;
+  const best=store.get("bestxp",0);
+  $("jeuxBox").innerHTML=`
+   <h3 class="sec">Jeux de révision</h3>
+   <p class="lead">Gagne des XP, enchaîne les bonnes réponses 🔥 et bats ton record (${best} XP).</p>
+   <div class="modes">
+    <button class="mode big" data-m="mix"><div class="e">🎲</div><h4>Partie mixte</h4><p>12 défis de tous les types : QCM, vrai/faux, textes à trous, frises, associations</p></button>
+    <button class="mode" data-m="cloze"><div class="e">✏️</div><h4>Textes à trous</h4><p>Complète avec les bons mots</p></button>
+    <button class="mode" data-m="tf"><div class="e">⚡</div><h4>Vrai ou faux éclair</h4><p>10 affirmations, réponds vite</p></button>
+    <button class="mode" data-m="order"><div class="e">🗓️</div><h4>Remets dans l'ordre</h4><p>Frises et étapes</p></button>
+    <button class="mode" data-m="match"><div class="e">🔗</div><h4>Associe</h4><p>Relie les paires</p></button>
+    <button class="mode" data-m="mcq"><div class="e">✅</div><h4>QCM</h4><p>Le classique</p></button>
+   </div>`;
+  $("jeuxBox").querySelectorAll(".mode").forEach(b=>b.onclick=()=>countdown(()=>start(b.dataset.m)));
+}
+function start(m){
+  const T=(arr,t)=>arr.map(x=>({...x,type:t}));
+  let L;
+  if(m==="mix"){
+    L=[...shuf(T(MCQ,"mcq")).slice(0,3),...shuf(T(TF,"tf")).slice(0,3),...shuf(T(CLOZE,"cloze")).slice(0,3),...shuf(T(ORDER,"order")).slice(0,1),...shuf(T(MATCH,"match")).slice(0,2)];
+    L=shuf(L);
+  } else L=shuf(T({mcq:MCQ,tf:TF,cloze:CLOZE,order:ORDER,match:MATCH}[m],m)).slice(0,m==="tf"?10:8);
+  Object.assign(G,{active:true,list:L,i:0,xp:0,streak:0,best:0,good:0,mode:m});
+  render();
+}
+const LABEL={mcq:"QCM",tf:"Vrai ou faux",cloze:"Texte à trous",order:"Remets dans l'ordre",match:"Associe les paires"};
+function hud(){
+  return `<div class="progress"><div style="width:${G.i/G.list.length*100}%"></div></div>
+   <div class="hud"><span class="count">${G.i+1} / ${G.list.length}</span><span class="streak">${G.streak>1?"🔥 x"+G.streak:""}</span><span class="xp">⭐ ${G.xp} XP</span></div>`;
+}
+function render(){
+  stopAuto();
+  if(G.i>=G.list.length)return endGame();
+  const it=G.list[G.i];
+  $("jeuxBox").innerHTML=`${hud()}<div class="card" id="qc"><span class="badge">${LABEL[it.type]}</span><div id="qz"></div><div class="fb" id="fb"></div><div class="actions" id="act"></div></div>`;
+  ({mcq:rMCQ,tf:rTF,cloze:rCloze,order:rOrder,match:rMatch})[it.type](it,$("qz"));
+}
+function finish(ok,expl){
+  const fb=$("fb");
+  if(ok){G.streak++;G.best=Math.max(G.best,G.streak);G.good++;const gain=10+Math.min(G.streak-1,5)*2;G.xp+=gain;
+    fb.className="fb good";fb.innerHTML=`<b>${["Bravo !","Excellent !","Parfait !","Yes !","Bien joué !"][Math.floor(Math.random()*5)]}</b> +${gain} XP${G.streak>1?" · série 🔥"+G.streak:""}${expl?"<br>"+expl:""}`;
+    $("qc").classList.add("pop");
+  } else {G.streak=0;fb.className="fb bad";fb.innerHTML=`<b>Raté…</b>${expl?" "+expl:""}`;$("qc").classList.add("shake")}
+  $("act").innerHTML=`<button class="btn" id="nx">${G.i===G.list.length-1?"Voir le score":"Continuer →"}</button>`;
+  const nxt=()=>{G.i++;render();window.scrollTo({top:0,behavior:"smooth"})};
+  $("nx").onclick=nxt;
+  $("act").scrollIntoView({behavior:"smooth",block:"nearest"});
+  const it=G.list[G.i],long=["cloze","order","match"].includes(it.type);
+  autoGo($("nx"),ok?1500:(long?5000:3500),nxt,$("act").parentNode);
+}
+function rMCQ(it,el){
+  el.innerHTML=`<div class="q-prompt">${it.q}</div>`+shuf(it.o.map((o,i)=>({o,i}))).map(x=>`<button class="opt" data-i="${x.i}">${x.o}</button>`).join("");
+  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const ok=+b.dataset.i===it.a;
+    el.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===it.a)x.classList.add("ok")});
+    if(!ok)b.classList.add("ko");
+    finish(ok,it.e);
+  });
+}
+function rTF(it,el){
+  el.innerHTML=`<div class="q-prompt">« ${it.q} »</div><div class="tf"><button class="opt" data-v="1">👍 Vrai</button><button class="opt" data-v="0">👎 Faux</button></div>`;
+  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v==="1",ok=v===it.a;
+    el.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if((x.dataset.v==="1")===it.a)x.classList.add("ok")});
+    if(!ok)b.classList.add("ko");
+    finish(ok,it.e);
+  });
+}
+function rCloze(it,el){
+  const parts=it.t.split("___");const fill=Array(it.a.length).fill(null);
+  const bank=shuf([...it.a,...it.x]);
+  const draw=()=>{
+    el.innerHTML=`<div class="q-prompt" style="font-size:15px;color:var(--muted);margin-bottom:6px">Touche les mots pour remplir les trous</div>
+     <div class="cloze">${parts.map((p,i)=>p+(i<it.a.length?`<span class="slot ${fill[i]!==null?"filled":""}" data-s="${i}">${fill[i]!==null?bank[fill[i]]:"&nbsp;"}</span>`:"")).join("")}</div>
+     <div class="bank">${bank.map((w,i)=>`<button class="chipw ${fill.includes(i)?"used":""}" data-w="${i}">${w}</button>`).join("")}</div>`;
+    el.querySelectorAll(".chipw").forEach(b=>b.onclick=()=>{const k=fill.indexOf(null);if(k<0)return;fill[k]=+b.dataset.w;draw()});
+    el.querySelectorAll(".slot").forEach(s=>s.onclick=()=>{fill[+s.dataset.s]=null;draw()});
+    $("act").innerHTML=fill.includes(null)?"":`<button class="btn" id="val">Valider</button>`;
+    if($("val"))$("val").onclick=check;
+  };
+  const check=()=>{
+    let ok=true;
+    el.querySelectorAll(".slot").forEach((s,i)=>{const good=bank[fill[i]]===it.a[i];if(!good)ok=false;s.classList.add(good?"ok":"ko");s.onclick=null});
+    el.querySelectorAll(".chipw").forEach(b=>b.onclick=null);
+    finish(ok,ok?"":"Réponse : "+it.a.map(w=>"<b>"+w+"</b>").join(" · "));
+  };
+  draw();
+}
+function rOrder(it,el){
+  const items=shuf(it.items.map((x,i)=>({l:x[0],y:x[1]||"",i})));const pick=[];
+  const draw=()=>{
+    el.innerHTML=`<div class="q-prompt">${it.q}</div><div class="count" style="margin:-8px 0 10px">Touche les étapes de la première à la dernière (touche à nouveau pour annuler)</div>
+     <div class="list">${items.map((x,k)=>{const p=pick.indexOf(k);return `<button class="it ${p>=0?"sel":""}" data-k="${k}"><span class="num">${p>=0?p+1:""}</span>${x.l}</button>`}).join("")}</div>`;
+    el.querySelectorAll(".it").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,p=pick.indexOf(k);if(p>=0)pick.splice(p);else pick.push(k);draw()});
+    $("act").innerHTML=pick.length===items.length?`<button class="btn" id="val">Valider</button>`:"";
+    if($("val"))$("val").onclick=check;
+  };
+  const check=()=>{
+    let ok=true;
+    el.querySelectorAll(".it").forEach(b=>{const k=+b.dataset.k,pos=pick.indexOf(k),good=items[k].i===pos;if(!good)ok=false;b.classList.add(good?"ok":"ko");b.onclick=null;
+      if(items[k].y)b.insertAdjacentHTML("beforeend",`<span class="yr">${items[k].y}</span>`)});
+    finish(ok,ok?"":"Bon ordre : "+it.items.map(x=>x[0]).join(" → "));
+  };
+  draw();
+}
+function rMatch(it,el){
+  const L=it.p.map((x,i)=>({t:x[0],i})),R=shuf(it.p.map((x,i)=>({t:x[1],i})));
+  const pairs={};let sel=null;
+  const draw=()=>{
+    const usedR=Object.values(pairs);
+    el.innerHTML=`<div class="q-prompt">${it.q}</div><div class="count" style="margin:-8px 0 10px">Touche un élément à gauche, puis son partenaire à droite</div>
+     <div class="match">${L.map((l,k)=>{
+        const pr=pairs[k],c=pr!==undefined?COLORS[Object.keys(pairs).indexOf(String(k))%COLORS.length]:"";
+        const rr=R[k],pi=Object.keys(pairs).find(a=>pairs[a]===k),rc=pi!==undefined?COLORS[Object.keys(pairs).indexOf(pi)%COLORS.length]:"";
+        return `<button class="it L ${sel===k?"pick":""} ${pr!==undefined?"paired":""}" data-k="${k}" ${c?`style="background:${c}"`:""}>${l.t}</button>
+                <button class="it R ${pi!==undefined?"paired":""}" data-k="${k}" ${rc?`style="background:${rc}"`:""}>${rr.t}</button>`}).join("")}</div>`;
+    el.querySelectorAll(".it.L").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(pairs[k]!==undefined){delete pairs[k];sel=null}else sel=k;draw()});
+    el.querySelectorAll(".it.R").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;const pi=Object.keys(pairs).find(a=>pairs[a]===k);
+      if(pi!==undefined){delete pairs[pi];draw();return}
+      if(sel===null)return;pairs[sel]=k;sel=null;draw()});
+    $("act").innerHTML=Object.keys(pairs).length===L.length?`<button class="btn" id="val">Valider</button>`:"";
+    if($("val"))$("val").onclick=check;
+  };
+  const check=()=>{
+    let ok=true;
+    el.querySelectorAll(".it.L").forEach(b=>{const k=+b.dataset.k,good=R[pairs[k]].i===L[k].i;if(!good)ok=false;b.style.background="";b.classList.remove("paired");b.classList.add(good?"ok":"ko");b.textContent=L[k].t+" → "+R[pairs[k]].t;b.onclick=null});
+    el.querySelectorAll(".it.R").forEach(b=>b.style.display="none");
+    el.querySelector(".match").style.gridTemplateColumns="1fr";
+    finish(ok,ok?"":"Bonnes paires : "+it.p.map(x=>x[0]+" → "+x[1]).join(" · "));
+  };
+  draw();
+}
+function endGame(){
+  G.active=false;
+  const n=G.list.length,pct=G.good/n,stars=pct>=.85?3:pct>=.6?2:pct>=.35?1:0;
+  const best=store.get("bestxp",0),rec=G.xp>best;if(rec)store.set("bestxp",G.xp);
+  $("jeuxBox").innerHTML=`<div class="card end">
+    <div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+    <div class="big">${G.xp} XP</div>
+    <p><b>${G.good}/${n}</b> bonnes réponses · meilleure série 🔥 ${G.best}${rec?"<br>🏆 <b>Nouveau record !</b>":""}</p>
+    <p class="count">${stars===3?"Tu maîtrises le sujet !":stars===2?"Très bien ! Encore une partie pour viser 3 étoiles ?":"Relis le cours, puis retente ta chance."}</p>
+    <div class="actions" style="justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="again">Rejouer</button><button class="btn ghost" id="back">Autres jeux</button><button class="btn ghost" id="tocards">Réviser les cartes</button></div></div>`;
+  $("again").onclick=()=>countdown(()=>start(G.mode));$("back").onclick=menu;$("tocards").onclick=()=>show("cards");
+  if(stars>=2)confetti();
+}
+function confetti(){
+  const cols=["#8a3b12","#c08a1e","#2f7a4a","#24466e","#e0915f"];
+  for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=cols[i%5];
+    d.style.animationDuration=(1.6+Math.random()*1.6)+"s";d.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
+}
+
+/* ================= CARTES : ANKI + MÉTHODE DES J ================= */
+const CARDS=[
+ ["Quand Euclide est-il né ?","Vers 320 av. J.-C.","On ne sait presque rien de sa vie."],
+ ["Où Euclide a-t-il étudié ?","À l'Académie de Platon, à Athènes",""],
+ ["Où Euclide a-t-il vécu et travaillé ?","À Alexandrie (Égypte)","Ville fondée par Alexandre le Grand en 331 av. J.-C. ; il y dirigeait une équipe de mathématiciens."],
+ ["Quand les Éléments ont-ils été rédigés ?","Vers 300 av. J.-C.","Mais la plupart des théorèmes sont plus anciens."],
+ ["Combien de livres comptent les Éléments ?","13 livres","+ 2 livres apocryphes (14 et 15), perdus puis reconstitués."],
+ ["Quel est l'apport majeur d'Euclide ?","Des définitions rigoureuses et les premières démonstrations","Il démontre les théorèmes de Thalès et de Pythagore."],
+ ["Qu'est-ce qu'un axiome ?","Une base admise, qu'on ne peut pas démontrer","Euclide en pose 5."],
+ ["Que se passe-t-il au XIXᵉ siècle avec les axiomes ?","On en modifie un → géométries non euclidiennes","Utiles ensuite pour la théorie de la relativité."],
+ ["Somme des angles d'un triangle : plane / hyperbolique / sphérique ?","= 180° / < 180° / > 180°",""],
+ ["Par quelles langues le texte est-il passé ?","Grec → arabe → latin","Transmis aux Arabes par l'Empire byzantin."],
+ ["Comment était rédigée une démonstration d'Euclide ?","Entièrement en phrases, sans symboles","Pas de =, ⇔, ni vecteurs."],
+ ["Que veut dire C.Q.F.D. ?","« Ce qu'il fallait démontrer »","« Ce qu'il fallait faire » pour une construction."],
+ ["Plus ancien fragment connu des Éléments ?","Papyrus d'Oxyrhynque, an 100","Trouvé en 1896 en Égypte ; livre II, proposition 5 ; Université de Pennsylvanie."],
+ ["Plus ancien exemplaire complet ?","Parchemin de 888, Bodléienne d'Oxford","Copié à Constantinople, photographié pour la 1ʳᵉ fois en 2004."],
+ ["Que conserve le Vatican ?","Un codex copié vers l'an 1000","Avec une démonstration du théorème de Pythagore."],
+ ["Que contient le livre I ?","Les bases de la géométrie plane","Pythagore, parallèles, somme des angles, cas d'égalité des triangles."],
+ ["Que contient le livre VII ?","L'arithmétique","Divisibilité, nombres premiers, PGCD, PPCM."],
+ ["Que démontre le livre IX ?","L'infinité des nombres premiers","Aussi : somme d'une série géométrique, nombres parfaits."],
+ ["Que contient le livre X ?","Les irrationnels (√2) et la méthode d'exhaustion","Elle préfigure l'intégration."],
+ ["Que contient le livre XIII ?","Les 5 polyèdres réguliers et la section dorée",""],
+ ["Première édition imprimée des Éléments ?","Venise, 1482","L'un des premiers livres imprimés."],
+ ["Combien d'éditions des Éléments ?","Plus de 1 000","Seule la Bible fait mieux."],
+ ["Que signifie « quarrer » une surface ?","Construire un carré de même aire = mesurer son aire",""]
+];
+const J=[0,1,3,7,14,30,60];
+const A={queue:[],cur:null,shown:false,free:false,done:0};
+function sr(){return store.get("sr",{})}
+function stateOf(i){return sr()[i]||{b:-1,due:today()}}
+function startDate(){return store.get("start",null)}
+function logDay(){const l=store.get("log",[]);if(!l.includes(today())){l.push(today());store.set("log",l)}}
+function planHTML(){
+  const s=startDate(),log=store.get("log",[]);
+  if(!s)return `<div class="info">📅 <b>Méthode des J</b> : on révise à <b>J0, J1, J3, J7, J14, J30 et J60</b> après le premier apprentissage. Chaque révision espacée ancre le cours dans la mémoire longue. Lance ta première session pour démarrer ton planning.</div>`;
+  const t=today();
+  return `<div class="count" style="margin-top:8px"><b>Ton planning méthode des J</b> · démarré le ${fmt(s)}</div><div class="plan">${J.map(n=>{
+    const d=addDays(s,n),done=log.includes(d),isT=d===t,late=!done&&diffDays(t,d)>0;
+    return `<div class="jd ${done?"done":isT?"today":late?"late":""}"><b>J${n}</b>${isT?"aujourd'hui":fmt(d)}</div>`}).join("")}</div>`;
+}
+function counts(){
+  const st=sr(),t=today();let nw=0,due=0,mast=0;
+  CARDS.forEach((_,i)=>{const s=st[i];if(!s)nw++;else{if(s.due<=t)due++;if(s.b>=4)mast++}});
+  return {nw,due,mast};
+}
+function cardsHome(){
+  A.cur=null;
+  const c=counts(),todo=c.nw+c.due;
+  $("cardsBox").innerHTML=`<h3 class="sec">Cartes mémoire</h3>
+   <p class="lead">Façon Anki : lis la question, réponds dans ta tête, retourne la carte et note-toi honnêtement. L'app reprogramme chaque carte selon la <b>méthode des J</b>.</p>
+   ${planHTML()}
+   <div class="kpis"><div class="kpi"><div class="n" style="color:var(--blue)">${c.nw}</div><div class="l">nouvelles</div></div>
+     <div class="kpi"><div class="n" style="color:var(--accent)">${c.due}</div><div class="l">à réviser aujourd'hui</div></div>
+     <div class="kpi"><div class="n" style="color:var(--green)">${c.mast}</div><div class="l">maîtrisées (J14+)</div></div></div>
+   ${todo?`<button class="btn" style="width:100%;padding:15px" id="go">▶ Réviser maintenant (${todo} carte${todo>1?"s":""})</button>`
+         :`<div class="card" style="text-align:center"><div style="font-size:40px">🎉</div><b>Tout est révisé pour aujourd'hui !</b><p class="count">Prochaine carte prévue : ${nextDue()}</p></div>`}
+   <div class="actions" style="justify-content:space-between;flex-wrap:wrap">
+     <button class="btn ghost" id="free">🔁 Réviser toutes les cartes</button>
+     <button class="btn ghost" id="reset" style="border-color:var(--muted);color:var(--muted)">Réinitialiser</button></div>
+   <div id="resetc"></div>`;
+  if($("go"))$("go").onclick=()=>session(false);
+  $("free").onclick=()=>session(true);
+  $("reset").onclick=()=>{$("resetc").innerHTML=`<div class="info">Effacer toute ta progression (cartes, planning, feuilles blanches) ? <button class="btn" id="yes" style="padding:6px 12px;margin-left:6px">Oui, effacer</button> <button class="btn ghost" id="no" style="padding:6px 12px">Annuler</button></div>`;
+    $("yes").onclick=()=>{["sr","start","log","blank"].forEach(k=>store.set(k,k==="sr"||k==="blank"?{}:k==="log"?[]:null));cardsHome()};$("no").onclick=()=>$("resetc").innerHTML=""};
+}
+function nextDue(){const st=sr();const d=Object.values(st).map(s=>s.due).sort()[0];return d?fmt(d):"—"}
+function session(free){
+  if(!startDate())store.set("start",today());
+  const t=today(),st=sr();
+  let q=CARDS.map((_,i)=>i);
+  if(!free)q=q.filter(i=>!st[i]||st[i].due<=t);
+  // cartes à réviser d'abord, puis nouvelles
+  q=[...shuf(q.filter(i=>st[i])),...q.filter(i=>!st[i])];
+  Object.assign(A,{queue:q,free,done:0,total:q.length});
+  nextCard();
+}
+function label(n){return n===0?"aujourd'hui":"J+"+n}
+function nextCard(){
+  if(!A.queue.length){logDay();return sessionEnd()}
+  A.cur=A.queue.shift();A.shown=false;
+  const [q,a,e]=CARDS[A.cur],s=stateOf(A.cur);
+  $("cardsBox").innerHTML=`<div class="progress"><div style="width:${A.done/Math.max(A.total,1)*100}%"></div></div>
+   <div class="hud"><span class="count">${A.done} / ${A.total} vues · reste ${A.queue.length+1}</span><button class="btn ghost" id="quit" style="padding:5px 12px;font-size:13px">Quitter</button></div>
+   <div class="anki" id="ak">
+     <div class="box-lvl">${s.b<0?"🆕 Nouvelle carte":"Niveau J"+J[s.b]}</div>
+     <div class="q">${q}</div>
+     <div class="a"><div class="main">${a}</div>${e?`<div class="ex">${e}</div>`:""}</div>
+   </div>
+   <div id="ctl"><button class="btn reveal" id="rv">Afficher la réponse <span class="count" style="color:#fbe6d6">(espace)</span></button></div>`;
+  $("rv").onclick=revealCard;$("quit").onclick=()=>{stopAuto();cardsHome()};$("ak").onclick=()=>{if(!A.shown)revealCard()};
+  autoGo($("rv"),10000,revealCard);
+}
+function preview(r){
+  const s=stateOf(A.cur);let b=s.b;
+  if(r===0)return {b:0,d:0};
+  if(r===1)b=Math.max(1,b<0?1:b);
+  if(r===2)b=Math.min(b+1<1?1:b+1,J.length-1);
+  if(r===3)b=Math.min(b+2<2?2:b+2,J.length-1);
+  return {b,d:J[b]};
+}
+function revealCard(){
+  stopAuto();
+  A.shown=true;$("ak").classList.add("shown");
+  const p=[0,1,2,3].map(preview);
+  $("ctl").innerHTML=`<div class="rate">
+    <button class="r0" data-r="0">Raté<small>revoir</small></button>
+    <button class="r1" data-r="1">Difficile<small>${label(p[1].d)}</small></button>
+    <button class="r2" data-r="2">Bien<small>${label(p[2].d)}</small></button>
+    <button class="r3" data-r="3">Facile<small>${label(p[3].d)}</small></button></div>
+    <div class="tip">Raccourcis clavier : 1 · 2 · 3 · 4</div>`;
+  $("ctl").querySelectorAll("button").forEach(b=>b.onclick=()=>rate(+b.dataset.r));
+}
+function rate(r){
+  const p=preview(r),st=sr();
+  st[A.cur]={b:p.b,due:addDays(today(),p.d)};store.set("sr",st);
+  if(r===0)A.queue.splice(Math.min(3,A.queue.length),0,A.cur); else A.done++;
+  nextCard();
+}
+function sessionEnd(){
+  A.cur=null;
+  const c=counts();
+  $("cardsBox").innerHTML=`<div class="card end"><div style="font-size:48px">🧠</div><div class="big">Session terminée</div>
+   <p><b>${A.done}</b> cartes révisées · <b>${c.mast}</b> maîtrisées sur ${CARDS.length}</p>
+   <p class="count">Prochaine révision prévue : <b>${nextDue()}</b>. Reviens ce jour-là pour suivre la méthode des J.</p>
+   ${planHTML()}
+   <div class="actions" style="justify-content:center;flex-wrap:wrap"><button class="btn" id="h">Retour aux cartes</button><button class="btn ghost" id="fb2">Tester ma mémoire : feuille blanche</button></div></div>`;
+  $("h").onclick=cardsHome;$("fb2").onclick=()=>show("blank");
+  confetti();
+}
+
+/* ================= FEUILLE BLANCHE ================= */
+const TOPICS=[
+ {id:"auteur",t:"Euclide, l'auteur",pts:[
+   ["Né vers 320 av. J.-C.",["320"]],["On ne sait presque rien de sa vie",["rien","peu","inconnu"]],
+   ["Formé à l'Académie de Platon",["académie","platon"]],["À Athènes",["athènes","athene"]],
+   ["Vit et travaille à Alexandrie (Égypte)",["alexandrie"]],["Ville fondée par Alexandre le Grand",["alexandre"]],
+   ["Dirige une équipe de mathématiciens (École d'Alexandrie)",["équipe","equipe","école","ecole"]]]},
+ {id:"oeuvre",t:"L'œuvre et ses démonstrations",pts:[
+   ["Rédigée vers 300 av. J.-C.",["300"]],["13 livres",["13","treize"]],["Livres 14 et 15 apocryphes",["14","15","apocryphe"]],
+   ["Définitions rigoureuses",["définition","definition","rigueur","rigoureu"]],["Premières démonstrations",["démonstr","demonstr","preuve"]],
+   ["Démontre Thalès et Pythagore",["thalès","thales","pythagore"]],["C.Q.F.D. : « Ce qu'il fallait démontrer »",["cqfd","c.q.f.d","fallait"]],
+   ["Rédigé en phrases, sans symboles",["phrase","symbole"]]]},
+ {id:"axiomes",t:"Les 5 axiomes",pts:[
+   ["5 axiomes = bases admises",["5","cinq","axiome"]],["On ne peut pas les démontrer",["démontr","demontr","admis"]],
+   ["XIXᵉ siècle : on en modifie un",["19","xix"]],["→ géométries non euclidiennes",["non euclid","non-euclid"]],
+   ["Hyperbolique (< 180°) / sphérique (> 180°)",["hyperbol","sphér","spher"]],["Utiles pour la relativité",["relativit"]]]},
+ {id:"livres",t:"Le contenu des 13 livres",pts:[
+   ["I–IV : géométrie plane",["plane","i à iv","1 à 4"]],["Livre I : Pythagore, triangles, parallèles",["pythagore","triangle"]],
+   ["Livre III : cercle, tangente, angle inscrit",["cercle","tangente"]],["V–X : proportions et nombres",["proportion"]],
+   ["Livre VI : Thalès, figures semblables",["thalès","thales","semblable"]],["Livre VII : nombres premiers, PGCD, PPCM",["pgcd","ppcm","premier"]],
+   ["Livre IX : infinité des nombres premiers",["infini"]],["Livre X : √2 et méthode d'exhaustion → intégration",["exhaustion","√2","racine","intégr","integr"]],
+   ["XI–XIII : géométrie dans l'espace",["espace","volume"]],["Livre XIII : 5 polyèdres réguliers",["polyèdre","polyedre"]]]},
+ {id:"traces",t:"Transmission et manuscrits",pts:[
+   ["Grec → arabe → latin",["arabe","latin"]],["Via l'Empire byzantin",["byzan"]],["Texte reconstitué en comparant les traductions",["reconstitu","compar"]],
+   ["Papyrus d'Oxyrhynque, an 100 (plus vieux fragment)",["oxyrhyn","papyrus","100"]],["Parchemin de 888, Oxford (plus vieux complet)",["888","oxford","bodl"]],
+   ["Codex du Vatican, vers l'an 1000",["vatican","1000"]],["Photographié pour la 1ʳᵉ fois en 2004",["2004"]]]},
+ {id:"posterite",t:"La postérité",pts:[
+   ["1ʳᵉ édition imprimée : Venise, 1482",["venise","1482"]],["Plus de 1 000 éditions",["1000","1 000","mille"]],
+   ["Seule la Bible fait mieux",["bible"]],["Enseigné à l'université pendant des siècles",["universit","enseign"]],
+   ["A fondé les mathématiques et la logique occidentale",["fond","logique"]]]}
+];
+const B={topic:null,t0:0,timer:null};
+function blankHome(){
+  clearInterval(B.timer);
+  const hist=store.get("blank",{});
+  $("blankBox").innerHTML=`<h3 class="sec">Méthode de la feuille blanche</h3>
+   <p class="lead">Choisis un thème, <b>écris tout ce dont tu te souviens sans regarder le cours</b>, puis compare. Ce qui manque = ce qu'il faut revoir. À refaire à J1, J3, J7…</p>
+   <div class="topics">${TOPICS.map(t=>{const h=hist[t.id];return `<button data-t="${t.id}">${t.t}${h?`<span class="last">${h.pct}%</span>`:""}</button>`}).join("")}</div>
+   <div id="sheet"><div class="info">👆 Choisis un thème pour commencer.</div></div>`;
+  $("blankBox").querySelectorAll(".topics button").forEach(b=>b.onclick=()=>{
+    $("blankBox").querySelectorAll(".topics button").forEach(x=>x.classList.toggle("on",x===b));startSheet(b.dataset.t)});
+}
+function startSheet(id){
+  B.topic=TOPICS.find(t=>t.id===id);B.t0=Date.now();clearInterval(B.timer);
+  $("sheet").innerHTML=`<div class="hud"><span>📝 ${B.topic.t}</span><span class="timer" id="tm">0:00</span></div>
+   <textarea id="ta" placeholder="Écris ici tout ce que tu sais sur ce thème : dates, noms, idées clés…"></textarea>
+   <div class="actions"><button class="btn" id="cmp">Comparer avec le cours</button></div>`;
+  B.timer=setInterval(()=>{const s=Math.floor((Date.now()-B.t0)/1000);$("tm")&&($("tm").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0"))},1000);
+  $("ta").focus();
+  $("cmp").onclick=compare;
+}
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
+function compare(){
+  clearInterval(B.timer);
+  const txt=norm($("ta").value);
+  const auto=B.topic.pts.map(p=>p[1].some(k=>txt.includes(norm(k))));
+  $("sheet").innerHTML=`<div class="card" style="margin-bottom:12px"><div class="count">Ce que tu as écrit</div><div style="white-space:pre-wrap;font-size:15px;margin-top:6px">${$("ta").value.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))||"<i>(vide)</i>"}</div></div>
+   <div class="count" style="margin-bottom:8px"><b>Coche les points que tu avais bien écrits.</b> Les points en vert ont été repérés automatiquement : vérifie-les.</div>
+   <div id="chk">${B.topic.pts.map((p,i)=>`<label class="check ${auto[i]?"got":""}"><input type="checkbox" ${auto[i]?"checked":""} data-i="${i}"><span>${p[0]}${auto[i]?'<span class="auto">repéré</span>':""}</span></label>`).join("")}</div>
+   <div class="actions"><button class="btn" id="fin">Voir mon bilan</button></div>`;
+  $("chk").querySelectorAll("input").forEach(c=>c.onchange=()=>c.closest(".check").classList.toggle("got",c.checked));
+  $("fin").onclick=bilan;
+}
+function bilan(){
+  const boxes=[...$("chk").querySelectorAll("input")],got=boxes.filter(b=>b.checked).length,n=boxes.length,pct=Math.round(got/n*100);
+  const miss=boxes.filter(b=>!b.checked).map(b=>B.topic.pts[+b.dataset.i][0]);
+  const h=store.get("blank",{});const prev=h[B.topic.id];
+  h[B.topic.id]={pct,date:today()};store.set("blank",h);
+  if(!startDate())store.set("start",today());logDay();
+  const next=pct>=90?7:pct>=60?3:1;
+  $("sheet").innerHTML=`<div class="card end">
+    <div class="big">${pct}%</div><p><b>${got}/${n}</b> points retrouvés${prev?` · avant : ${prev.pct}% (${fmt(prev.date)})`:""}</p>
+    ${miss.length?`<div style="text-align:left"><div class="count" style="margin:10px 0 6px"><b>À revoir :</b></div>${miss.map(m=>`<div class="check" style="cursor:default">❌ ${m}</div>`).join("")}</div>`:"<p>🎉 Rien n'a été oublié !</p>"}
+    <div class="info" style="text-align:left">📅 Refais cette feuille blanche à <b>J+${next}</b> (${fmt(addDays(today(),next))}).</div>
+    <div class="actions" style="justify-content:center;flex-wrap:wrap"><button class="btn" id="redo">Recommencer ce thème</button><button class="btn ghost" id="other">Autre thème</button><button class="btn ghost" id="course">Revoir le cours</button></div></div>`;
+  $("redo").onclick=()=>startSheet(B.topic.id);$("other").onclick=blankHome;$("course").onclick=()=>show("lecture");
+  if(pct>=80)confetti();
+}
+
+</script>
+</body>
+</html>

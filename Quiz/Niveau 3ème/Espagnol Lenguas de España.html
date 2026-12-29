@@ -1,0 +1,399 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Espagnol 3e</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=STIX+Two+Text:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coach, Duolingo-like, AI-news edition
+   IDEA: a pocket game path, one big poster per fact
+   PICTURE: giant numbers, bars and versus duels drawn large
+   COLOUR and TYPE: white ground, deep blue ink, green success, red error; Nunito rounded, 18px minimum
+   LAYOUT: one column, 560px max, chunky buttons, bottom feedback sheet */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131f24);--card:light-dark(#f7f7f7,#1c2b33);--line:light-dark(#e5e5e5,#37464f);
+--ink:light-dark(#3c3c3c,#f1f7fb);--muted:light-dark(#6b7280,#9fb0bb);
+--ok:#58cc02;--okd:#46a302;--oks:light-dark(#d7ffb8,#1f3b13);
+--ko:#ff4b4b;--kod:#ea2b2b;--kos:light-dark(#ffdfe0,#3d1d1f);
+--accent:light-dark(#c25e00,#ffa53d);--accents:light-dark(#fff0db,#2c1f10);
+--blue:light-dark(#1480c4,#5cc8fa);--blues:light-dark(#ddf4ff,#10293a);
+--green:light-dark(#3f8f00,#7fdc3a);--greens:light-dark(#e5f8d4,#15280e);
+--gold:light-dark(#a86f00,#ffc800);--golds:light-dark(#fff5cc,#2c260b);
+--pur:light-dark(#8a47d6,#d394ff);--purs:light-dark(#f3e6ff,#241a35);
+--kored:light-dark(#d33131,#ff8080);--koreds:light-dark(#ffe3e3,#331719)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:560px;margin:0 auto;padding:12px 16px 120px}
+b{font-weight:900}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.2}
+.pill{font-weight:900;font-size:17px;white-space:nowrap}
+.view{display:none}.view.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:900 19px Nunito,sans-serif;color:#fff;background:var(--ok);box-shadow:0 5px 0 var(--okd);cursor:pointer;min-height:56px;margin-top:14px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--okd)}
+.btn.blue{background:#1cb0f6;box-shadow:0 5px 0 #1899d6}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.qrow:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.muted{color:var(--muted);font-size:16px}
+/* hub */
+.hello{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px}
+.hello svg{width:76px;height:76px;flex:none}
+.hello .t{font-weight:900;font-size:21px;line-height:1.25}
+.goal{height:14px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}.goal i{display:block;height:100%;background:#ffc800;border-radius:8px}
+.sec{font-weight:900;font-size:15px;color:var(--muted);margin:22px 0 8px}
+.qrow{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;padding:14px;margin-bottom:12px;cursor:pointer;font:inherit}
+.qrow .ic{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:32px;flex:none}
+.qrow .d{font-size:15px;color:var(--muted);font-weight:700}
+.qrow .ti{font-size:19px;font-weight:900;line-height:1.25}
+.qrow .st{font-size:16px;font-weight:800;margin-top:2px}
+.search{width:100%;font:600 17px Nunito,sans-serif;padding:13px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:12px}
+/* learn */
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .3s}
+.k{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;margin-top:10px}
+.lh{font-size:23px;font-weight:900;line-height:1.15;margin:2px 0 10px;text-wrap:balance}
+.ill{border-radius:20px;padding:12px 14px;margin-bottom:10px}
+.stat{text-align:center}.stat .e{font-size:44px;line-height:1}.stat .n{font-size:clamp(36px,11vw,52px);font-weight:900;line-height:1;margin-top:6px;white-space:nowrap}.stat .l{font-size:15px;font-weight:800;margin-top:6px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center}
+.vs .e{font-size:38px;line-height:1}.vs .n{font-size:clamp(24px,7.5vw,32px);font-weight:900;line-height:1.05;margin-top:4px;white-space:nowrap}.vs .l{font-size:14px;font-weight:800;line-height:1.2;margin-top:3px}
+.vs .x{font-weight:900;font-size:20px;color:#fff;border-radius:50%;width:48px;height:48px;display:grid;place-items:center}
+.bars .r{margin:6px 0}.bars .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:16px}.bars .lab span:last-child{font-size:19px;white-space:nowrap;color:var(--ink)!important}
+.bars .tr{height:16px;border-radius:9px;background:rgba(127,127,127,.18);overflow:hidden;margin-top:4px}.bars .tr i{display:block;height:100%;border-radius:13px}
+.steps{display:flex;justify-content:space-between;gap:6px;position:relative}.steps::before{content:"";position:absolute;left:10%;right:10%;top:17px;height:5px;border-radius:3px;background:currentColor;opacity:.3}
+.steps div{flex:1;text-align:center;position:relative}.steps .dot{width:38px;height:38px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#fff;font-weight:900}.steps .t{font-weight:900;font-size:16px}.steps .l{font-size:13px;font-weight:700;line-height:1.25}
+.lp{font-size:17px;line-height:1.5;margin:0}
+.mathy,.ml,.formule .f,.zoom .a,.qf{font-family:Nunito,system-ui,sans-serif!important}
+.formule .f{font-weight:800!important;white-space:normal!important}
+.spk{border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);color:var(--ink);border-radius:14px;font:900 16px Nunito,sans-serif;min-height:44px;padding:6px 14px;cursor:pointer}
+.spk:active{transform:translateY(2px);border-bottom-width:2px}
+.spk.big{background:#ddf4ff;border-color:#1cb0f6}
+.spk.huge{font-size:22px;padding:14px 26px;background:#ddf4ff;border-color:#1cb0f6;border-radius:20px}
+.pill.mute{border:0;background:none;font-size:20px;cursor:pointer;padding:4px}
+.qa .qi{padding:12px 0;border-bottom:2px dashed var(--line)}.qa .qi:last-child{border:0}
+.qa .qn{font-weight:900;font-size:17px;margin-bottom:6px}
+.qa .qr{border:2.5px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.5;margin-bottom:8px;background:#fff}
+.map{margin-bottom:10px}.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mt{min-height:44px;border-radius:10px;background:#f1f1f1;border:2px solid #e2e2e2;font-size:10.5px;font-weight:800;letter-spacing:-.2px;min-height:48px;display:grid;place-items:center;text-align:center;line-height:1.1;padding:2px 1px;color:#3c3c3c;hyphens:manual}
+.mt.cat,.leg .cat{background:#fff1b8;border-color:#e0a100}.mt.val,.leg .val{background:#ffe0b2;border-color:#ce6a00}.mt.gal,.leg .gal{background:#d6f0ff;border-color:#1cb0f6}.mt.eus,.leg .eus{background:#dcf7c8;border-color:#58cc02}
+.mt.nav{background:linear-gradient(180deg,#dcf7c8 50%,#f1f1f1 50%);border-color:#58cc02}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:14px;font-weight:800}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid #ccc;vertical-align:-2px;margin-right:5px}.leg .cas{background:#f1f1f1}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.15}.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}.frac>span{font-size:.85em}
+.exo{margin:4px 0 12px}.exo .it{padding:12px 0 14px;border-bottom:2px dashed var(--line)}.exo .it:last-child{border:0}
+.exo .n{display:inline-block;font-size:14px;font-weight:900;color:var(--muted);background:var(--card);border-radius:10px;padding:3px 10px;margin-bottom:6px}
+.ml{font-family:'STIX Two Text','Cambria Math',Georgia,serif;font-size:22px;font-weight:500;padding:4px 0}
+.exo .s{font-size:19px;color:var(--ink)}
+.rbox{display:block;width:fit-content;max-width:100%;margin:10px auto;border:2.5px solid var(--ink);border-radius:12px;padding:8px 16px;background:#fff;font-weight:700}
+.exo .res{color:#2f7a00;font-weight:700;margin-top:4px}
+.formule.plain{background:none!important;border:0!important;padding:4px 0}
+.lnav{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2;display:flex;gap:10px;margin-top:12px}.lnav .btn{margin-top:0}.lnav .btn.ghost{background:var(--bg)}
+.formule .fr{padding:8px 0;border-bottom:1px dashed rgba(127,127,127,.35)}.formule .fr:last-child{border:0}
+.formule .f{font-size:clamp(18px,5.4vw,23px);font-weight:700;text-align:center;font-family:'STIX Two Text','Cambria Math',Georgia,serif}
+.formule .fl{font-size:14px;font-weight:800;text-align:center;margin-top:2px}
+sup{font-size:.68em;line-height:0}
+.fit{display:block;white-space:nowrap;text-align:center;overflow:hidden}.fit.wrap{white-space:normal}
+.arr{display:inline-block;margin:0 .6em;font-family:Nunito,sans-serif;font-weight:900;font-size:1.15em;color:var(--green);line-height:1}
+.mathy{font-family:'STIX Two Text','Cambria Math',Georgia,serif;font-weight:700}
+.ex{font-size:16px;line-height:1.5;margin-top:8px;padding-top:8px;border-top:2px solid rgba(127,127,127,.25)}
+.ex .t{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);margin-bottom:2px}
+.ret{margin-top:10px;border-radius:16px;padding:8px 14px;background:var(--golds);border:2px solid #ffc800}
+.ret .t{font-size:12px;font-weight:900;text-transform:uppercase;color:var(--accent)}
+.ret .m{font-size:18px;font-weight:900;line-height:1.25}
+#learn .app,#learn{padding-bottom:0}
+
+/* play */
+.hud{display:flex;align-items:center;gap:12px}
+.hearts{font-size:22px;white-space:nowrap}
+.combo{font-weight:900;color:var(--accent);font-size:17px;min-height:26px}
+.qt{text-align:center;font-size:16px;font-weight:900;color:var(--muted);text-transform:uppercase}
+.qq{font-size:27px;font-weight:900;line-height:1.3;margin:auto 0;padding:16px 0;text-align:center}.qh{overflow-wrap:anywhere}.qh .arr{display:inline;margin:0 .35em}
+.qf{font-size:32px;font-weight:700;margin:8px 0;padding:4px 0}
+.recall .qf{font-size:22px;margin:4px 0 0}.recall .qh{font-size:17px}
+.app:has(#play.on){padding-bottom:10px}
+#play.on{display:flex;flex-direction:column;min-height:calc(100vh - 76px);min-height:calc(100dvh - 76px)}
+#qBody{flex:1;display:flex;flex-direction:column}
+.opts{margin-top:0;padding:12px 0 calc(6px + env(safe-area-inset-bottom))}
+.opts .opt{min-height:70px;font-size:21px;margin-bottom:12px;border-radius:18px}
+.opts .opt.mathy{font-size:26px}
+.opts.tf .opt{min-height:96px;font-size:26px;margin:0}
+.opt{display:block;width:100%;text-align:left;font:800 17px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:13px 14px;margin-bottom:10px;cursor:pointer;min-height:52px}
+.opt.mathy{text-align:center;font-size:22px;font-weight:700;padding:12px 10px;font-family:'STIX Two Text','Cambria Math',Georgia,serif}
+.opt.good{border-color:var(--ok);background:var(--oks)}.opt.bad{border-color:var(--ko);background:var(--kos)}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tf .opt{text-align:center;font-size:22px}
+.sheet{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:rgba(10,20,30,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.sheet.on{opacity:1;visibility:visible}
+.sheet .in{width:100%;max-width:520px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--bg);border-radius:28px;padding:22px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);border:4px solid var(--line);transform:scale(.85);transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
+.sheet.on .in{transform:scale(1)}.sheet.ok .in{border-color:var(--ok)}.sheet.ko .in{border-color:var(--ko)}
+.recall{font-size:17px;font-weight:800;line-height:1.35;text-align:center;color:var(--ink);background:var(--card);border-radius:16px;padding:10px 14px;margin-top:12px}.recall .t{font-size:13px;font-weight:900;color:var(--muted);margin-bottom:2px}
+.sheet .h{font-size:30px;font-weight:900;text-align:center;line-height:1.15}.sheet.ok .h{color:var(--green)}.sheet.ko .h{color:var(--kored)}
+.zoom{margin:16px 0 6px;border-radius:22px;padding:18px 16px;text-align:center;background:var(--oks);border:3px solid var(--ok);box-shadow:0 6px 0 var(--okd);animation:zoomIn .7s cubic-bezier(.2,1.5,.4,1) both .1s}
+.zoom .t{font-size:14px;font-weight:900;color:var(--green)}
+.zoom .a{font-size:clamp(24px,7vw,34px);font-weight:900;line-height:1.25;margin-top:6px;color:var(--ink)}
+@keyframes zoomIn{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.yours{text-align:center;font-size:17px;font-weight:800;color:var(--kored);margin-top:10px}.yours s{opacity:.85}
+.sheet .m{font-size:21px;line-height:1.4;margin-top:10px;text-align:center;font-weight:700}
+.sheet .lab{font-size:13px;font-weight:900;color:var(--muted);margin-top:4px}
+.sheet .rbox{margin:6px auto 8px}
+.uvb{width:fit-content;max-width:100%;margin:0 auto 6px;border:2.5px solid var(--ink);border-radius:12px;padding:4px 18px;background:var(--card)}.uvb .ml{font-size:21px;padding:2px 0}
+.mm{font-size:18px;margin-top:10px}
+.why{display:block;margin:12px auto 0;background:none;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;color:var(--ink);font:900 16px Nunito,sans-serif;padding:10px 16px;cursor:pointer;min-height:44px}
+.whyt{font-size:17px;line-height:1.75;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--card);text-align:left}
+.sheet .row{display:flex;gap:10px;position:sticky;bottom:-18px;background:var(--bg);padding-bottom:4px}.sheet .row .btn{margin-top:14px}
+.opt.good.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1);position:relative;z-index:1}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1.03)}}
+.opt.good{transform:scale(1.03)}
+@media(prefers-reduced-motion:reduce){.zoom,.opt.good.pop{animation:none}.sheet .in{transition:none}}
+.count{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;z-index:9;text-align:center}
+.count.on{display:grid}.count .n{font-size:120px;font-weight:900;color:var(--ok);line-height:1}.count .l{font-size:22px;font-weight:900}
+/* end */
+.big{text-align:center}.big .stars{font-size:52px;letter-spacing:6px}.big .sc{font-size:64px;font-weight:900;line-height:1}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.tiles div{border:2px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center}.tiles b{display:block;font-size:26px}.tiles span{font-size:14px;font-weight:800;color:var(--muted)}
+.miss{background:var(--card);border-left:5px solid var(--ko);border-radius:14px;padding:10px 14px;margin-top:8px;font-size:18px}
+/* cards */
+.fc{border:2px solid var(--line);border-bottom-width:6px;border-radius:24px;min-height:300px;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;margin-top:14px}
+.fc .q{font-size:25px;font-weight:900;line-height:1.3}.fc .a{font-size:24px;font-weight:900;color:var(--green);margin-top:18px;line-height:1.3}
+.fc .hint{font-size:15px;color:var(--muted);margin-top:16px}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.empty{text-align:center;padding:30px 10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1 id="topT">Quiz Espagnol · 3e</h1><button class="pill mute" id="muteB" aria-label="Son automatique">🔊</button><span class="pill" id="pStreak">🔥 0</span><span class="pill" id="pXp">⚡ 0</span></div>
+
+  <section class="view on" id="hub">
+    <div class="hello"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="44" r="32" fill="#e0a100"/><circle cx="40" cy="40" r="32" fill="#ffc81e"/><circle cx="40" cy="40" r="24" fill="none" stroke="#e0a100" stroke-width="3"/><circle cx="31" cy="36" r="5" fill="#1f2a37"/><circle cx="49" cy="36" r="5" fill="#1f2a37"/><circle cx="32.5" cy="34.5" r="1.6" fill="#fff"/><circle cx="50.5" cy="34.5" r="1.6" fill="#fff"/><path d="M30 48q10 9 20 0" stroke="#1f2a37" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+      <div style="flex:1"><div class="t" id="hiT">¡Hola! Escucha 🔊, repite y aprende.</div><div class="goal"><i id="goalBar" style="width:0"></i></div><div class="muted" id="goalT">Objectif du jour : 30 XP</div></div></div>
+    <button class="btn blue" id="revBtn" hidden></button>
+    <input class="search" id="search" type="search" placeholder="Chercher : lenguas, gallego, euskera…" aria-label="Chercher un quiz">
+    <div id="list"></div>
+    <p class="muted" style="text-align:center;margin-top:24px">Ta progression est gardée sur cet appareil.</p>
+  </section>
+
+  <section class="view" id="learn">
+    <div class="hud"><button class="btn ghost" style="width:auto;margin:0;min-height:44px;padding:8px 14px" data-home>✕</button><div class="bar"><i id="lBar"></i></div></div>
+    <div id="lBody"></div>
+    <div class="lnav"><button class="btn ghost" id="lPrev" style="flex:1">← Atrás</button><button class="btn" id="lNext" style="flex:2">Siguiente</button></div>
+  </section>
+
+  <section class="view" id="play">
+    <div class="hud"><button class="btn ghost" style="width:auto;margin:0;min-height:44px;padding:8px 14px" data-home>✕</button><div class="bar"><i id="pBar"></i></div><span class="hearts" id="hearts"></span></div>
+    <div class="combo" id="combo"></div>
+    <div id="qBody"></div>
+  </section>
+
+  <section class="view" id="end"><div id="eBody"></div></section>
+
+  <section class="view" id="cards">
+    <div class="hud"><button class="btn ghost" style="width:auto;margin:0;min-height:44px;padding:8px 14px" data-home>✕</button><div class="bar"><i id="cBar"></i></div></div>
+    <div id="cBody"></div>
+  </section>
+</div>
+
+<div class="sheet" id="sheet"><div class="in"><div class="h" id="sH"></div><div id="sZ"></div><div class="m" id="sM"></div><div class="row"><button class="btn ghost" id="sPause" style="flex:1" hidden>⏸ Pause</button><button class="btn" id="sGo" style="flex:2">Continuar</button></div></div></div>
+<div class="count" id="count"><div><div class="n" id="cN">3</div><div class="l">¡Empieza el desafío!</div></div></div>
+
+<script>const QUIZ_DATA={"quizzes":[{"id":"2026-12-04-lenguas-espana","date":"Vendredi 4 décembre 2026","title":"Las lenguas de España","emoji":"🗣️","c":"gold","lives":5,"pool":12,"lessons":[{"k":"1 · España, un país plurilingüe","h":"¿Cuántas lenguas se hablan en España?","ill":{"type":"stat","c":"gold","e":"🇪🇸","n":"4 lenguas","l":"el castellano + 3 lenguas cooficiales"},"p":"En España <b>se hablan<\/b> varias lenguas: el <b>castellano<\/b> (o español), el <b>catalán<\/b>, el <b>gallego<\/b> y el <b>euskera<\/b> (o vasco).<br>👉 <i>plurilingüe<\/i> = où l'on parle plusieurs langues.","r":"En España se hablan cuatro lenguas principales.","say":"En España se hablan cuatro lenguas principales: el castellano, el catalán, el gallego y el euskera."},{"k":"2 · ¿Dónde se hablan?","h":"Cada lengua en su comunidad","ill":{"type":"map"},"p":"El <b>castellano<\/b> se habla en toda España. El <b>catalán<\/b>: Cataluña, Islas Baleares y Comunidad Valenciana (allí se llama <b>valenciano<\/b>). El <b>gallego<\/b>: Galicia. El <b>euskera<\/b>: País Vasco y norte de Navarra.","r":"Gallego → Galicia ; Euskera → País Vasco ; Catalán → Cataluña","say":"El gallego se habla en Galicia. El euskera se habla en el País Vasco y en el norte de Navarra. El catalán se habla en Cataluña, en las Islas Baleares y en la Comunidad Valenciana."},{"k":"3 · El castellano","h":"La lengua oficial de todo el país","ill":{"type":"stat","c":"ko","e":"📜","n":"Artículo 3","l":"Constitución de 1978: el castellano es la lengua oficial del Estado"},"p":"Todos los españoles tienen el <b>deber<\/b> de conocer el castellano y el <b>derecho<\/b> a usarlo.<br>👉 <i>el deber<\/i> = le devoir · <i>el derecho<\/i> = le droit.","r":"Castellano = oficial en toda España","say":"El castellano es la lengua oficial de toda España."},{"k":"4 · Catalán, gallego y euskera","h":"¿Cuántas personas las hablan?","ill":{"type":"bars","c":"pur","unit":" M","items":[{"l":"catalán","v":10},{"l":"gallego","v":2.5},{"l":"euskera","v":1}]},"p":"El catalán y el gallego vienen del <b>latín<\/b>, como el castellano y el francés. El euskera <b>no<\/b> viene del latín: es la lengua más antigua de España y nadie sabe su origen.<br>(M = millones de hablantes, cifras aproximadas.)","r":"El euskera no viene del latín.","say":"El euskera no viene del latín. Es una lengua muy antigua."},{"k":"5 · ¿Qué significa «cooficial»?","h":"Dos lenguas oficiales a la vez","ill":{"type":"steps","c":"green","items":[{"t":"Escuela","l":"clases en las dos lenguas"},{"t":"Administración","l":"documentos en las dos lenguas"},{"t":"Calle","l":"señales bilingües"}]},"p":"En su <b>comunidad autónoma<\/b>, cada lengua es oficial <b>al mismo tiempo<\/b> que el castellano. Lo dice su <b>Estatuto de autonomía<\/b>. Los habitantes son <b>bilingües<\/b>: pueden usar las dos lenguas.","r":"Cooficial = oficial al mismo tiempo que el castellano","say":"Cooficial significa que la lengua es oficial al mismo tiempo que el castellano."},{"k":"6 · Un poco de historia","h":"De la prohibición a la Constitución","ill":{"type":"versus","c":"accent","a":{"e":"🚫","n":"1939–1975","l":"Franco prohíbe las otras lenguas"},"b":{"e":"✅","n":"1978","l":"La Constitución las reconoce"}},"p":"Durante la dictadura de <b>Franco<\/b>, solo el castellano estaba permitido en público. Con la democracia, la <b>Constitución de 1978<\/b> reconoce y protege las otras lenguas.","r":"1978: las lenguas de España son reconocidas.","say":"Con la Constitución de mil novecientos setenta y ocho, las lenguas de España son reconocidas."},{"k":"7 · Gramática","h":"Se habla / se hablan","ill":{"type":"formule","c":"blue","rows":[{"f":"En Galicia <b>se habla<\/b> gallego.","l":"1 langue → se habla (singulier)"},{"f":"En Cataluña <b>se hablan<\/b> catalán y castellano.","l":"2 langues → se hablan (pluriel)"}]},"p":"<i>Se habla<\/i> = on parle. Le verbe s'accorde avec ce qui est parlé : une langue → <b>habla<\/b>, plusieurs langues → <b>hablan<\/b>.","r":"1 lengua: se habla · 2 lenguas: se hablan","say":"En Galicia se habla gallego. En Cataluña se hablan catalán y castellano."},{"k":"8 · Tus deberes","h":"Respuestas modelo","ill":{"type":"qa","items":[{"q":"¿Cuáles son las lenguas que se hablan en España?","a":"En España se hablan el castellano (o español), el catalán (o valenciano), el gallego y el euskera (o vasco). En el Valle de Arán también se habla el aranés."},{"q":"¿Dónde se hablan?","a":"El castellano se habla en toda España. El catalán se habla en Cataluña y en las Islas Baleares; en la Comunidad Valenciana se llama valenciano. El gallego se habla en Galicia. El euskera se habla en el País Vasco y en el norte de Navarra."},{"q":"¿Qué significa que todas son lenguas oficiales en sus respectivas comunidades?","a":"Significa que, en su comunidad autónoma, son oficiales al mismo tiempo que el castellano. Se usan en la escuela, en la administración y en los medios de comunicación. Los habitantes tienen derecho a usar las dos lenguas: son bilingües."}]},"p":"Lis chaque réponse à voix haute avec 🔊, puis réécris-la sans regarder.","r":"Castellano en toda España + una lengua cooficial en cada comunidad","say":"Ahora, escucha y repite las respuestas."}],"questions":[{"t":"mcq","q":"¿Cuál es la lengua oficial en toda España?","o":["el castellano","el catalán","el gallego","el euskera"],"a":0,"m":"Le <b>castellano<\/b> est officiel dans tout le pays (art. 3).","ex":"Les autres langues sont officielles seulement dans leur communauté autonome.","full":"El castellano es la lengua oficial en toda España."},{"t":"mcq","q":"¿Dónde se habla gallego?","o":["en Galicia","en Cataluña","en el País Vasco","en Andalucía"],"a":0,"m":"Gallego → <b>Galicia<\/b>, au nord-ouest.","ex":"Le gallego ressemble beaucoup au portugais : la Galicia est juste au nord du Portugal.","full":"El gallego se habla en Galicia."},{"t":"mcq","q":"¿Dónde se habla euskera?","o":["en el País Vasco y el norte de Navarra","en Galicia","en las Islas Baleares","en Madrid"],"a":0,"m":"Euskera → <b>País Vasco<\/b> + nord de la <b>Navarra<\/b>.","ex":"On le parle aussi au Pays basque français, mais il n'y est pas langue officielle.","full":"El euskera se habla en el País Vasco y en el norte de Navarra."},{"t":"mcq","q":"En la Comunidad Valenciana, el catalán se llama…","o":["valenciano","aranés","gallego","andaluz"],"a":0,"m":"Catalán de la Comunidad Valenciana = <b>valenciano<\/b>.","ex":"C'est la même langue, avec un autre nom officiel.","full":"En la Comunidad Valenciana, el catalán se llama valenciano."},{"t":"tf","q":"El euskera viene del latín.","a":false,"m":"<b>Faux<\/b> : l'euskera ne vient pas du latin.","ex":"Castellano, catalán et gallego viennent du latin. L'euskera est plus ancien et son origine est inconnue.","full":"Falso. El euskera no viene del latín."},{"t":"tf","q":"El catalán se habla también en las Islas Baleares.","a":true,"m":"<b>Vrai<\/b> : Cataluña, Baleares et Comunidad Valenciana.","full":"Verdadero. El catalán se habla en las Islas Baleares."},{"t":"cloze","q":"En Cataluña ___ catalán y castellano.","a":"se hablan","x":["se habla","hablamos"],"m":"2 langues → <b>se hablan<\/b> (pluriel).","full":"En Cataluña se hablan catalán y castellano."},{"t":"cloze","q":"En Galicia ___ gallego.","a":"se habla","x":["se hablan","hablas"],"m":"1 langue → <b>se habla<\/b> (singulier).","full":"En Galicia se habla gallego."},{"t":"mcq","q":"«Cooficial» significa que una lengua es…","o":["oficial al mismo tiempo que el castellano","la única lengua oficial","una lengua prohibida","una lengua extranjera"],"a":0,"m":"Cooficial = officielle <b>en même temps<\/b> que le castellano.","ex":"Dans sa communauté, on peut l'utiliser à l'école, dans l'administration, dans les médias.","full":"Cooficial significa oficial al mismo tiempo que el castellano."},{"t":"tf","q":"Con Franco (1939–1975), las otras lenguas estaban prohibidas en público.","a":true,"m":"<b>Vrai<\/b> : seul le castellano était autorisé.","ex":"Après la mort de Franco, la Constitution de 1978 reconnaît les autres langues.","full":"Verdadero. Con Franco, las otras lenguas estaban prohibidas."},{"t":"mcq","q":"¿En qué año la Constitución reconoce las lenguas de España?","o":["1978","1492","1939","2000"],"a":0,"m":"<b>1978<\/b> : Constitution de la démocratie.","ex":"1939 = début de la dictature de Franco. 1492 = Christophe Colomb.","full":"En mil novecientos setenta y ocho."},{"t":"mcq","q":"Escucha. ¿Qué lenguas se hablan en el País Vasco?","say":"En el País Vasco se hablan euskera y castellano.","o":["euskera y castellano","gallego y castellano","catalán y castellano","solo castellano"],"a":0,"m":"País Vasco → <b>euskera + castellano<\/b>.","full":"En el País Vasco se hablan euskera y castellano."},{"t":"mcq","q":"Escucha. ¿Cómo son los habitantes de Cataluña?","say":"Muchos habitantes de Cataluña son bilingües: hablan catalán y castellano.","o":["bilingües","extranjeros","franceses"],"a":0,"m":"<b>Bilingüe<\/b> = qui parle deux langues.","full":"Son bilingües: hablan catalán y castellano."},{"t":"mcq","q":"«Bon dia» (buenos días) es…","say":"Bon dia","lang":"ca-ES","o":["catalán","gallego","euskera"],"a":0,"m":"Bon dia → <b>catalán<\/b>.","full":"Bon dia es catalán."},{"t":"mcq","q":"«Egun on» (buenos días) es…","say":"Egun on","lang":"eu-ES","o":["euskera","catalán","gallego"],"a":0,"m":"Egun on → <b>euskera<\/b>. Rien à voir avec le latin !","full":"Egun on es euskera."},{"t":"mcq","q":"«Bos días» (buenos días) es…","say":"Bos días","lang":"gl-ES","o":["gallego","catalán","euskera"],"a":0,"m":"Bos días → <b>gallego<\/b>, proche du portugais « bom dia ».","full":"Bos días es gallego."},{"t":"tf","q":"El aranés se habla en el Valle de Arán, en Cataluña.","a":true,"m":"<b>Vrai<\/b> : petite langue cooficielle (famille de l'occitan).","full":"Verdadero. El aranés se habla en el Valle de Arán."},{"t":"mcq","q":"Después del castellano, ¿qué lengua tiene más hablantes?","o":["el catalán","el gallego","el euskera"],"a":0,"m":"Catalán ≈ <b>10 millions<\/b> de locuteurs.","ex":"Gallego ≈ 2 à 3 millions, euskera ≈ 1 million (chiffres approximatifs).","full":"Después del castellano, el catalán tiene más hablantes."}],"cards":[["¿Dónde se habla gallego?","En Galicia"],["La lengua oficial en toda España","el castellano"],["Cooficial =","oficial al mismo tiempo que el castellano"],["El catalán en la Comunidad Valenciana","el valenciano"],["¿Dónde se habla euskera?","En el País Vasco y en el norte de Navarra"],["1 lengua: se habla · 2 lenguas: ?","se hablan"],["1978","La Constitución reconoce las lenguas"],["bilingüe","qui parle deux langues"],["Bon dia · Bos días · Egun on","catalán · gallego · euskera"],["la comunidad autónoma","la région autonome (avec son gouvernement)"]]}]};</script>
+<script>
+{
+const MATH=false;const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich=s=>esc(s).replace(/&lt;(\/?)(b|i|sup|sub)&gt;/g,'<$1$2>').replace(/&lt;br\/?&gt;/g,'<br>').replace(/&amp;(lt|gt);/g,'&$1;').replace(/\{(.+?)\/\/(.+?)\}/g,'<span class="frac"><span>$1</span><span>$2</span></span>').replace(/\s*→\s*/g,'<span class="arr">→</span>').replace(/ ([?!:;»])/g,'\u00a0$1');
+const glue=h=>h.replace(/ ([=+−·×]) /g,'\u00a0$1\u00a0').replace(/ ___/g,'\u00a0___').replace(/<span class="arr">→<\/span>/g,'\u2060<span class="arr">→</span>\u2060');
+const fmtQ=(t,blank)=>{if(!MATH){const h=rich(t);return '<div class="qh">'+(blank?h.replace('___',blank):h)+'</div>'}
+  t=String(t??'').replace(/ ([=+−·×→]) /g,' $1 ').replace(/ ___/g,' ___');
+  const alnum=/[0-9A-Za-zÀ-ÿ]/;
+  const kind=w=>{const r=w.replace(/[,.?;!]+$/,'');if(!r)return 0;if(/ʳᵉ|ᵉʳ/.test(r))return 0;
+    if(/^(x|u|v|f|n|k)$/.test(r)||/^[=+−·×→]+$/.test(r)||r==='___')return 1;
+    if(!/<sup>|′|\d/.test(r)&&/[a-zà-ÿ]{2,}/i.test(r.replace(/sin|cos|tan|exp|ln/g,'')))return 0;
+    if(alnum.test(r)&&(/<sup>|′|[()=\/√·×→]|\d/.test(r)))return 2;return 0};
+  const W=t.split(' ').filter(Boolean),K=W.map(kind);const out=[];let i=0;
+  while(i<W.length){if(K[i]===0){let j=i;while(j<W.length&&K[j]===0)j++;out.push(['t',W.slice(i,j)]);i=j;continue}
+    let j=i;while(j<W.length&&K[j]>0)j++;let seg=W.slice(i,j),ks=K.slice(i,j);
+    if(!ks.includes(2)){out.push(['t',seg]);i=j;continue}
+    let a=0,b=seg.length;while(ks[a]===1&&seg[a]!=='___')a++;while(ks[b-1]===1&&!/___/.test(seg[b-1]))b--;
+    if(a)out.push(['t',seg.slice(0,a)]);out.push(['m',seg.slice(a,b)]);if(b<seg.length)out.push(['t',seg.slice(b)]);i=j}
+  const m=[];out.forEach(o=>{const l=m[m.length-1];if(l&&l[0]===o[0])l[1]=l[1].concat(o[1]);else m.push([o[0],o[1].slice()])});
+  const B=x=>blank?x.replace('___.','___').replace('___',blank):x;
+  return m.map(([k,ws],n)=>{let x=ws.join(' ');if(k==='m'){x=x.replace(/[,.?;:]+$/,'');return '<div class="qf mathy fit" data-min="16">'+B(rich(x))+'</div>'}
+    x=x.trim();if(/^[?.,;:!]+$/.test(x))return '';return '<div class="qh">'+B(rich(x))+'</div>'}).join('')};
+const richL=s=>rich(String(s??'').replace(/\s;\s/g,'<br>'));
+const fitAll=(root)=>{(root||document).querySelectorAll('.fit').forEach(el=>{el.classList.remove('wrap');el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);const min=+(el.dataset.min||14);while(el.scrollWidth>el.clientWidth+1&&fs>min){fs-=1;el.style.fontSize=fs+'px'}if(el.scrollWidth>el.clientWidth+1)el.classList.add('wrap')})};
+let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>fitAll(),120)});
+const COL={accent:['--accent','--accents'],blue:['--blue','--blues'],green:['--green','--greens'],gold:['--gold','--golds'],ko:['--kored','--koreds'],pur:['--pur','--purs']};
+const col=c=>COL[c]||COL.blue;
+const J=[0,1,3,7,14,30,60];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={xp:0,days:[],xpDay:{},best:{},stars:{},cards:{},mute:false};
+try{const r=JSON.parse(localStorage.getItem('espagnol-3e-v1'));if(r)S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem('espagnol-3e-v1',JSON.stringify(S))}catch(e){}};
+let Q=[],cur=null;
+let ac=null;
+const beep=(ok)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);const t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(ok?660:220,t);if(ok)o.frequency.setValueAtTime(880,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32)}catch(e){}};
+const say=(t,lang)=>{try{const sp=window.speechSynthesis;if(!sp)return;sp.cancel();const u=new SpeechSynthesisUtterance(String(t??'').replace(/<[^>]+>/g,'').replace(/___/g,'…'));const L=lang||'es-ES';const vs=sp.getVoices();const v=vs.find(x=>x.lang.replace('_','-')===L)||vs.find(x=>x.lang.toLowerCase().startsWith(L.slice(0,2)))||vs.find(x=>x.lang.replace('_','-')==='es-ES')||vs.find(x=>x.lang.startsWith('es'));if(v)u.voice=v;u.lang=v?v.lang:L;u.rate=.88;sp.speak(u)}catch(e){}};
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+const spk=(t,lang,label,cls)=>'<button type="button" class="spk'+(cls?' '+cls:'')+'" data-say="'+esc(String(t??'').replace(/<[^>]+>/g,''))+'"'+(lang?' data-lang="'+esc(lang)+'"':'')+' aria-label="Écouter">🔊'+(label?' '+label:'')+'</button>';
+const autoSay=(t,l)=>{if(!S.mute)setTimeout(()=>say(t,l),250)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say,b.dataset.lang)}},true);
+const show=id=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));window.scrollTo(0,0)};
+const streak=()=>{let n=0,d=new Date();const has=x=>S.days.includes(x);const f=dd=>dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');if(!has(f(d)))d.setDate(d.getDate()-1);while(has(f(d))){n++;d.setDate(d.getDate()-1)}return n};
+const gain=x=>{S.xp+=x;const t=today();S.xpDay[t]=(S.xpDay[t]||0)+x;if(!S.days.includes(t))S.days.push(t);save();pills()};
+const pills=()=>{$('#muteB').textContent=S.mute?'🔇':'🔊';$('#pStreak').textContent='🔥 '+streak();$('#pXp').textContent='⚡ '+S.xp;const x=S.xpDay[today()]||0;$('#goalBar').style.width=Math.min(100,x/30*100)+'%';$('#goalT').textContent=x>=30?'Objectif du jour atteint : '+x+' XP 🎉':'Objectif du jour : '+x+' / 30 XP'};
+const due=()=>{const t=today(),out=[];Q.forEach(q=>(q.cards||[]).forEach((c,i)=>{const k=q.id+'|'+i,s=S.cards[k];if(s&&s.due<=t)out.push({k,c,q})}));return out};
+
+/* ---------- hub ---------- */
+function hub(){
+  cur=null;show('hub');pills();
+  const d=due();const rb=$('#revBtn');rb.hidden=!d.length;rb.textContent='🧠 À revoir aujourd\'hui : '+d.length+' carte'+(d.length>1?'s':'');
+  const f=$('#search').value.trim().toLowerCase();
+  const items=Q.filter(q=>!f||JSON.stringify(q).toLowerCase().includes(f));
+  if(!Q.length){$('#list').innerHTML='<div class="empty"><b>Aucun quiz pour le moment.</b><br><span class="muted">Le prochain arrive avec les prochains devoirs.</span></div>';return}
+  let html='',lastM='';
+  items.forEach((q,i)=>{const m=(q.date||'').split(' ').slice(2).join(' ');if(m!==lastM){html+='<div class="sec">'+esc(m||'Quiz')+'</div>';lastM=m}
+    const [c,cs]=col(q.c);const st=S.stars[q.id];const b=S.best[q.id];
+    const status=st!=null?'<span style="color:var(--gold)">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</span> · record '+b+' pts':(Q.indexOf(q)===0?'<span style="color:var(--ok)">Nouveau !</span>':'<span class="muted">Pas encore joué</span>');
+    html+='<button class="qrow" data-q="'+esc(q.id)+'"><span class="ic" style="background:var('+cs+')">'+esc(q.emoji||'📰')+'</span><span style="flex:1"><span class="d">'+esc(q.date)+'</span><div class="ti">'+esc(q.title)+'</div><div class="st">'+status+'</div></span></button>'});
+  $('#list').innerHTML=html||'<div class="empty muted">Aucun quiz ne correspond.</div>';
+}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)startQuiz(Q.find(q=>q.id===b.dataset.q))});
+$('#search').addEventListener('input',hub);
+$('#muteB').addEventListener('click',()=>{S.mute=!S.mute;save();pills();if(S.mute)try{speechSynthesis.cancel()}catch(e){}});
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>{stopTimer();sheet(false);hub()}));
+$('#revBtn').addEventListener('click',()=>cardsRun(due().map(x=>({k:x.k,c:x.c})),'review'));
+
+/* ---------- learn ---------- */
+let li=0;
+function startQuiz(q){cur=q;li=0;learn()}
+function ill(x){
+  if(!x)return'';const [c,cs]=col(x.c);const box=(inner,cls)=>'<div class="ill '+cls+'" style="background:var('+cs+');color:var(--ink);border:2px solid var('+c+')">'+inner+'</div>';
+  if(x.type==='stat')return box('<div class="e">'+esc(x.e||'📌')+'</div><div class="n">'+esc(x.n)+'</div><div class="l" style="color:var(--ink)">'+esc(x.l)+'</div>','stat');
+  if(x.type==='versus'){const s=o=>'<div><div class="e">'+esc(o.e)+'</div><div class="n">'+esc(o.n)+'</div><div class="l" style="color:var(--ink)">'+esc(o.l)+'</div></div>';return box(s(x.a||{})+'<div class="x" style="background:var('+c+')">VS</div>'+s(x.b||{}),'vs')}
+  if(x.type==='bars'){const mx=Math.max(...(x.items||[]).map(i=>+i.v||0),1);return box((x.items||[]).map(i=>'<div class="r"><div class="lab" style="color:var(--ink)"><span>'+esc(i.l)+'</span><span style="color:var('+c+')">'+esc(String(i.v).replace('.',','))+esc(x.unit||'')+'</span></div><div class="tr"><i style="width:'+Math.max(4,(+i.v||0)/mx*100)+'%;background:var('+c+')"></i></div></div>').join(''),'bars')}
+  if(x.type==='formule')return '<div class="ill formule plain">'+(x.rows||[]).map(r=>'<div class="fr"><div class="f fit rbox">'+rich(r.f)+'</div>'+(r.l?'<div class="fl" style="color:var(--muted)">'+rich(r.l)+'</div>':'')+'</div>').join('')+'</div>';
+  if(x.type==='qa')return '<div class="qa">'+(x.items||[]).map((i,n)=>'<div class="qi"><div class="qn">'+(n+1)+'. '+rich(i.q)+'</div><div class="qr">'+rich(i.a)+'</div>'+spk(i.a,'','Escuchar')+'</div>').join('')+'</div>';
+  if(x.type==='map'){const T=[['Galicia',0,0,1,'gal'],['Asturias',1,0,1,''],['Cantabria',2,0,1,''],['País Vasco',3,0,1,'eus'],['Navarra',4,0,1,'nav'],['Aragón',5,0,1,''],['Cataluña',6,0,1,'cat'],['Castilla y León',1,1,2,''],['La Rioja',3,1,1,''],['Madrid',2,2,1,''],['Castilla-La Mancha',3,2,2,''],['Valencia',5,2,1,'val'],['Baleares',6,2,1,'cat'],['Extremadura',0,2,2,''],['Andalucía',0,3,4,''],['Murcia',4,3,1,''],['Canarias',0,4,2,'']];
+    return '<div class="map"><div class="mg">'+T.map(t=>'<div class="mt '+t[4]+'" style="grid-column:'+(t[1]+1)+' / span '+t[3]+';grid-row:'+(t[2]+1)+'">'+t[0]+'</div>').join('')+'</div><div class="leg"><span><i class="cas"></i>castellano (en todas partes)</span><span><i class="cat"></i>+ catalán</span><span><i class="val"></i>+ valenciano</span><span><i class="gal"></i>+ gallego</span><span><i class="eus"></i>+ euskera</span></div></div>'}
+  if(x.type==='exo')return '<div class="exo">'+(x.items||[]).map(i=>'<div class="it"><span class="n">'+esc(i.n)+'</span><div class="ml fit">'+rich(i.f)+'</div><div class="ml fit rbox">'+rich(i.rule)+'</div>'+(i.rule2?'<div class="ml fit rbox">'+rich(i.rule2)+'</div>':'')+(i.steps||[]).map(t=>'<div class="ml fit s">'+rich(t)+'</div>').join('')+'<div class="ml fit res">'+rich(i.res)+'</div></div>').join('')+'</div>';
+  if(x.type==='steps')return box('<div class="steps">'+(x.items||[]).map((i,n)=>'<div><div class="dot" style="background:var('+c+')">'+(n+1)+'</div><div class="t">'+esc(i.t)+'</div><div class="l" style="color:var(--ink)">'+esc(i.l)+'</div></div>').join('')+'</div>','');
+  return'';
+}
+function learn(){
+  show('learn');const L=cur.lessons||[];const l=L[li];if(!l){countdown();return}
+  const [c]=col((l.ill||{}).c||cur.c);
+  $('#lBar').style.width=((li+1)/L.length*100)+'%';
+  $('#lBody').innerHTML='<div class="k" style="color:var(--muted)">'+rich(l.k)+'</div><div class="lh">'+rich(l.h)+'</div>'+(l.say?'<div style="text-align:center;margin:-2px 0 10px">'+spk(l.say,'','Escuchar','big')+'</div>':'')+ill(l.ill)+'<p class="lp">'+rich(l.p)+'</p><div class="ret"><div class="t">À retenir</div><div class="m">'+richL(l.r)+'</div></div>';fitAll($('#lBody'));
+  $('#lNext').textContent=li<L.length-1?'Siguiente':'¡Al desafío! ⚡';$('#lPrev').hidden=li===0;
+}
+$('#lNext').addEventListener('click',()=>{li++;learn()});
+$('#lPrev').addEventListener('click',()=>{if(li>0){li--;learn()}});
+function countdown(){const el=$('#count');el.classList.add('on');let n=3;$('#cN').textContent=n;const t=setInterval(()=>{n--;if(n>0){$('#cN').textContent=n}else{clearInterval(t);el.classList.remove('on');play()}},800)}
+
+/* ---------- play ---------- */
+let P=null,active=false,auto=null,paused=false;
+function play(){
+  const LIV=cur.lives||5;const pool=shuffle(cur.questions||[]).slice(0,cur.pool||12);
+  P={lives:LIV,queue:pool.slice(),total:pool.length,done:0,hearts:LIV,combo:0,maxc:0,pts:0,good:0,asked:0,miss:[],retried:new Set()};
+  show('play');next();
+}
+function stopTimer(){clearTimeout(auto);clearInterval(goT);active=false;$('#sGo').textContent='Continuar'}
+function next(){
+  stopTimer();sheet(false);
+  if(!P.queue.length||P.hearts<=0){finish();return}
+  P.q=P.queue.shift();P.asked++;
+  $('#pBar').style.width=Math.min(100,P.done/P.total*100)+'%';
+  $('#hearts').textContent='❤️'.repeat(P.hearts)+'🤍'.repeat(P.lives-P.hearts);
+  $('#combo').textContent=P.combo>=2?'🔥 Combo x'+P.combo:'';
+  const q=P.q;let h='';
+  if(q.t==='tf'){h='<div class="qt">¿Verdadero o falso?</div><div class="qq">'+fmtQ(q.q)+'</div><div class="opts tf"><button class="opt" data-v="1">✅ Verdadero</button><button class="opt" data-v="0">❌ Falso</button></div>'}
+  else if(q.t==='cloze'){const opts=shuffle([q.a,...(q.x||[])]);h='<div class="qt">Completa la frase</div><div class="qq">'+fmtQ(q.q,'<span style="border-bottom:3px solid var(--ink);padding:0 18px">&nbsp;</span>')+'</div>'+'<div class="opts">'+opts.map(o=>'<button class="opt" data-v="'+esc(o)+'"><span class="fit" data-min="14">'+rich(o)+'</span></button>').join('')+'</div>'}
+  else{const idx=shuffle(q.o.map((_,i)=>i));h='<div class="qt">Elige la respuesta correcta</div><div class="qq">'+fmtQ(q.q)+'</div>'+'<div class="opts">'+idx.map(i=>'<button class="opt" data-v="'+i+'"><span class="fit" data-min="14">'+rich(q.o[i])+'</span></button>').join('')+'</div>'}
+  if(q.say){h=h.replace('<div class="qq">','<div class="qq"><div style="margin-bottom:12px">'+spk(q.say,q.lang,'Escuchar','huge')+'</div>')}
+  else h=h.replace(/(<div class="qq">[\s\S]*?<\/div>)<\/div>/,'$1<div style="margin-top:10px">'+spk(q.q,'','','')+'</div></div>');
+  $('#qBody').innerHTML=h;fitAll($('#qBody'));if(q.say)autoSay(q.say,q.lang);
+  active=true;
+}
+$('#qBody').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&active)answer(b)});
+function isRight(v){const q=P.q;if(q.t==='tf')return (v==='1')===!!q.a;if(q.t==='cloze')return v===String(q.a);return +v===q.a}
+function rightLabel(){const q=P.q;if(q.t==='tf')return q.a?'Verdadero':'Falso';if(q.t==='cloze')return q.a;return q.o[q.a]}
+function answer(btn){
+  stopTimer();const ok=btn?isRight(btn.dataset.v):false;
+  document.querySelectorAll('#qBody .opt').forEach(b=>{b.disabled=true;if(isRight(b.dataset.v))b.classList.add('good')});
+  if(btn&&!ok)btn.classList.add('bad');
+  beep(ok);
+  if(ok){P.combo++;P.maxc=Math.max(P.maxc,P.combo);P.good++;P.pts+=10+Math.min(P.combo-1,5)*2;if(!P.retried.has(P.q))P.done++}
+  else{P.combo=0;P.hearts--;P.miss.push(P.q);if(!P.retried.has(P.q)){P.retried.add(P.q);P.queue.push(P.q);P.done++}}
+  $('#hearts').textContent='❤️'.repeat(Math.max(0,P.hearts))+'🤍'.repeat(P.lives-Math.max(0,P.hearts));
+  $('#pBar').style.width=Math.min(100,P.done/P.total*100)+'%';
+  const chosen=(btn&&!ok)?(P.q.t==='tf'?(btn.dataset.v==='1'?'Verdadero':'Falso'):P.q.t==='cloze'?btn.dataset.v:P.q.o[+btn.dataset.v]):null;
+  const gb=[...document.querySelectorAll('#qBody .opt')].find(b=>isRight(b.dataset.v));if(gb){gb.classList.add('pop')}
+  const recall='<div class="recall"><div class="t">La pregunta</div>'+fmtQ(P.q.q,'…')+'</div>';
+  const zoom=recall+'<div class="zoom"><div class="t">✓ La respuesta correcta</div><div class="a mathy fit" data-min="16">'+rich(rightLabel())+'</div></div>'+(chosen!=null?'<div class="yours">Tu respuesta : <s class="mathy">'+rich(chosen)+'</s></div>':(!btn?'<div class="yours">Temps écoulé</div>':''));
+  const fx=(P.q.rule?'<div class="lab">La formule</div><div class="ml fit rbox" data-min="15">'+rich(P.q.rule)+'</div>':'')+(P.q.uv?'<div class="uvb">'+P.q.uv.map(t=>'<div class="ml fit" data-min="15">'+rich(t).replace(/ ,  /g,'<span style="display:inline-block;width:1.2em"></span>')+'</div>').join('')+'</div>':'');
+  const nz=t=>String(t||'').replace(/<[^>]+>|[\s{}()]/g,'').replace(/\/\//g,'/');const dup=P.q.rule&&P.q.m&&nz(P.q.m).includes(nz(P.q.rule).replace(/\(n≠−1\)/,''));
+  const expl=fx+(P.q.m&&!dup?'<div class="mm">'+richL(P.q.m)+'</div>':'')+(P.q.ex?'<button class="why" id="whyB">💡 ¿Por qué?</button><div class="whyt" id="whyT" hidden>'+richL(P.q.ex)+'</div>':'');
+  const head=ok?['¡Muy bien!','¡Excelente!','¡Perfecto!','¡Genial!'][Math.floor(Math.random()*4)]:(btn?'¡Casi!':'Temps écoulé');
+  paused=false;$('#sPause').textContent='⏸ Pause';
+  const full=P.q.full||rightLabel();const zoom2=zoom+'<div style="text-align:center;margin-top:8px">'+spk(full,'','Escuchar la respuesta')+'</div>';
+  clearTimeout(auto);auto=setTimeout(()=>{sheet(true,ok,head,expl,zoom2);autoSay(full);$('#sGo').textContent='Continuar';$('#sGo').focus()},650);
+}
+let goT=null;function autoGo(sec){clearInterval(goT);let n=sec;const b=$('#sGo');b.textContent='Continuer ('+n+')';goT=setInterval(()=>{n--;if(n<=0){clearInterval(goT);b.textContent='Continuar';next()}else b.textContent='Continuer ('+n+')'},1000)}
+function sheet(on,ok,h,m,z){const s=$('#sheet');s.querySelector('.in').scrollTop=0;s.classList.toggle('on',!!on);if(!on)return;s.classList.toggle('ok',ok);s.classList.toggle('ko',!ok);$('#sH').textContent=(ok?'✅ ':'❌ ')+h;$('#sM').innerHTML=m;$('#sZ').innerHTML=z||'';requestAnimationFrame(()=>fitAll(s))}
+$('#sGo').addEventListener('click',()=>{stopTimer();next()});
+$('#sM').addEventListener('click',e=>{if(e.target.id!=='whyB')return;e.target.hidden=true;$('#whyT').hidden=false});
+$('#sPause').addEventListener('click',()=>{if(!paused){clearInterval(goT);paused=true;$('#sPause').textContent='▶ Reprendre';$('#sGo').textContent='Continuar'}else{paused=false;next()}});
+
+/* ---------- end ---------- */
+function finish(){
+  stopTimer();sheet(false);
+  const pct=P.total?P.good/(P.asked||1):0;const firstGood=P.total-new Set(P.miss).size;
+  const st=P.hearts<=0?0:firstGood/P.total>=.9?3:firstGood/P.total>=.7?2:firstGood/P.total>=.5?1:0;
+  const ranks=[[0,'Principiante','🌱'],[60,'Viajero','🎒'],[110,'Bilingüe','🗣️'],[160,'Políglota','👑']];
+  const rk=ranks.filter(r=>P.pts>=r[0]).pop();
+  const old=S.best[cur.id]||0,rec=P.pts>old;
+  if(rec)S.best[cur.id]=P.pts;S.stars[cur.id]=Math.max(S.stars[cur.id]||0,st);
+  gain(P.pts);
+  const miss=[...new Set(P.miss)];
+  $('#eBody').innerHTML='<div class="big"><div style="font-size:64px">'+(P.hearts<=0?'💔':rk[2])+'</div><div class="lh" style="margin:6px 0">'+(P.hearts<=0?'Plus de cœurs !':'Rang : '+rk[1])+'</div><div class="stars" style="color:var(--gold)">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</div><div class="sc">'+P.pts+' pts</div><div class="muted">'+(rec?'🎉 Nouveau record !':'Record : '+old+' pts')+'</div></div>'+
+   '<div class="tiles"><div><b>'+firstGood+'/'+P.total+'</b><span>du 1er coup</span></div><div><b>x'+P.maxc+'</b><span>meilleur combo</span></div><div><b>+'+P.pts+'</b><span>XP</span></div></div>'+
+   (miss.length?'<div class="sec">À retenir (tes erreurs)</div>'+miss.map(q=>'<div class="miss">'+richL(q.m||q.q)+'</div>').join(''):'<div class="sec" style="color:var(--okd)">Zéro faute du premier coup 👏</div>')+
+   '<button class="btn" id="eCards">Cartes mémoire →</button><button class="btn blue" id="eAgain">Rejouer le défi</button><button class="btn ghost" id="eHome">Tous les quiz</button>';
+  show('end');
+  $('#eCards').onclick=()=>cardsRun((cur.cards||[]).map((c,i)=>({k:cur.id+'|'+i,c})),'quiz');
+  $('#eAgain').onclick=()=>play();$('#eHome').onclick=hub;
+}
+
+/* ---------- cards (méthode des J) ---------- */
+let C=null,rv=null;
+function cardsRun(list,mode){C={list,i:0,mode,known:0};show('cards');card()}
+function card(){
+  clearTimeout(rv);const it=C.list[C.i];
+  if(!it){gain(C.known*2);$('#cBody').innerHTML='<div class="empty"><div style="font-size:64px">🧠</div><div class="lh">Cartes terminées</div><p class="lp">'+C.known+' / '+C.list.length+' sues. Les autres reviennent demain, puis à J3, J7, J14, J30, J60.</p><button class="btn" id="cDone">Tous les quiz</button></div>';$('#cDone').onclick=hub;$('#cBar').style.width='100%';return}
+  $('#cBar').style.width=(C.i/C.list.length*100)+'%';
+  const s=S.cards[it.k];const lvl=s?'Niveau J'+J[s.s]:'Nouvelle carte';
+  $('#cBody').innerHTML='<div class="muted" style="margin-top:12px">'+lvl+'</div><div class="fc" id="fc"><div class="q">'+rich(it.c[0])+'</div><div style="margin-top:10px">'+spk(it.c[0]+'. '+it.c[1])+'</div><div class="a" id="fa" hidden>'+rich(it.c[1])+'</div><div class="hint" id="fh">Touche la carte pour voir la réponse (révélée seule dans 10 s)</div></div><div class="rate" id="rate" hidden><button class="btn" style="background:var(--ko);box-shadow:0 5px 0 var(--kod)" data-r="0">À revoir</button><button class="btn" data-r="1">Je savais ✓</button></div>';
+  const reveal=()=>{$('#fa').hidden=false;$('#fh').hidden=true;$('#rate').hidden=false};
+  $('#fc').onclick=reveal;rv=setTimeout(reveal,10000);
+}
+$('#cBody').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const it=C.list[C.i];const s=S.cards[it.k]||{s:0};
+  if(b.dataset.r==='1'){s.s=Math.min(J.length-1,(S.cards[it.k]?s.s+1:1));C.known++}else{s.s=1}
+  s.due=addDays(J[s.s]);S.cards[it.k]=s;save();beep(b.dataset.r==='1');C.i++;card()});
+
+/* ---------- load ---------- */
+Promise.resolve(QUIZ_DATA).then(d=>{
+  const seen=new Set();Q=(d.quizzes||[]).filter(q=>q&&q.id&&!seen.has(q.id)&&seen.add(q.id)).sort((a,b)=>a.id<b.id?1:-1);hub();
+}).catch(()=>{$('#list').innerHTML='<div class="empty"><b>Impossible de charger les quiz.</b><br><span class="muted">Recharge la page dans un instant.</span></div>'});
+pills();
+}
+</script>
+</body>
+</html>
+
+</body></html>
