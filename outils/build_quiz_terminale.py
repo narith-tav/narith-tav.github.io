@@ -4,13 +4,14 @@ import json, re, sys
 src, data, out = sys.argv[1:4]
 html = open(src, encoding="utf-8").read()
 d = json.load(open(data, encoding="utf-8"))
+NOM = r"M\. [A-ZÉÈ][a-zéèêïç]+"
 def neutre(t):
-    for a, b in [("Quiz Maths · M. Alloin", "Quiz Maths Terminale"), ("de M. Alloin", "du prof"),
-                 ("à M. Alloin", "au prof")]:
-        t = t.replace(a, b)
-    t = re.sub(r"(^|<br>|[.!?] |[\"«>] ?)M\. Alloin", r"\1Le prof", t)
-    t = t.replace("M. Alloin", "le prof")
-    return re.sub(r"\b(Narith|Kenji)\b", "un élève", t)
+    t = re.sub(r"Quiz Maths · " + NOM, "Quiz Maths Terminale", t)
+    t = re.sub(r"\bde " + NOM, "du prof", t)
+    t = re.sub(r"\bà " + NOM, "au prof", t)
+    t = re.sub(r"(^|<br>|[.!?] |[\"«>] ?)" + NOM, r"\1Le prof", t)
+    t = re.sub(NOM, "le prof", t)
+    return re.sub(r"'maths-[a-z]+-v1'", "'maths-terminale-v1'", t)
 def walk(x):
     if isinstance(x, str): return neutre(x)
     if isinstance(x, list): return [walk(i) for i in x]
@@ -24,7 +25,7 @@ if html.count(call) != 1: sys.exit("Moteur modifié : appel fetch introuvable")
 page = neutre(html).replace(call, "Promise.resolve(QUIZ_DATA)")
 i = page.index("<script>")
 page = page[:i] + "<script>const QUIZ_DATA=" + blob + ";</script>\n" + page[i:]
-for nom in ("M. Alloin", "Kenji", "Narith", "ac-creteil"):
-    if nom in page: sys.exit("Nom restant : " + nom)
+reste = re.search(NOM + r"|[\w.-]+@[\w-]+\.[a-z]{2,}", page)
+if reste: sys.exit("Donnée personnelle restante : " + reste.group())
 open(out, "w", encoding="utf-8").write(page)
 print(len(d["quizzes"]), "quiz,", len(page.encode()), "octets")

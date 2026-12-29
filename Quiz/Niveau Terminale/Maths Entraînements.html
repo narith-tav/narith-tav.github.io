@@ -262,8 +262,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let S={xp:0,days:[],xpDay:{},best:{},stars:{},cards:{}};
-try{const r=JSON.parse(localStorage.getItem('maths-alloin-v1'));if(r)S=Object.assign(S,r)}catch(e){}
-const save=()=>{try{localStorage.setItem('maths-alloin-v1',JSON.stringify(S))}catch(e){}};
+try{const r=JSON.parse(localStorage.getItem('maths-terminale-v1'));if(r)S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem('maths-terminale-v1',JSON.stringify(S))}catch(e){}};
 let Q=[],cur=null;
 let ac=null;
 const beep=(ok)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);const t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(ok?660:220,t);if(ok)o.frequency.setValueAtTime(880,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32)}catch(e){}};
